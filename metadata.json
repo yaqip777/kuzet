@@ -1,0 +1,6 @@
+{
+  "name": "Observer",
+  "description": "Silent intruder selfie protection powered by Device Admin monitoring and CameraX foreground capture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

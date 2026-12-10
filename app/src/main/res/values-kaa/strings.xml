@@ -1,0 +1,171 @@
+<resources>
+    <string name="app_name">Kúzetiwshi</string>
+    <string name="app_subtitle">Jasırın Selfi Qoyması</string>
+
+    <!-- Device Admin -->
+    <string name="device_admin_label">Kúzetiwshi Qulıp Qorǵawı</string>
+    <string name="device_admin_description">Qátelik penen ekran qulpın ashıw háreketlerin baqlap, aldınǵı kamera arqalı jasırın súwretti jeke qoymaǵa saqlaydı.</string>
+    <string name="device_admin_explanation">Kúzetiwshi qurılma administratorı ruxsatınan tek qáte parol kiritiw háreketlerin anıqlaw hám jasırın súwret alıw ushın paydalanadı.</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="capture_channel_name">Qáwipsizlik Súwretke Alıwı</string>
+    <string name="capture_channel_description">Súwretke alıw waqtında qısqa múddet kórinetuǵın tınısh bildiriw.</string>
+    <string name="capture_notification_title">Kúzetiwshi Qáwipsizlik</string>
+    <string name="capture_notification_text">Qurılma jurnalı saqlanbaqta…</string>
+
+    <!-- Onboarding / One-Time Permission Chain -->
+    <string name="onboarding_badge">BIR MÁRTELIK SAZLAW</string>
+    <string name="onboarding_title">Qurılma Qorǵawın Qosıń</string>
+    <string name="onboarding_subtitle">Tórt tiykarǵı Android ruxsatın bir márte beriń. Kimdir qulıp ekranında qáte parol kirgizse, Kúzetiwshi aldınǵı kameradan jasırın súwret aladı.</string>
+    <string name="btn_grant_all_activate">Barlıq Ruxsatlardı Beriw hám Qosıw</string>
+    <string name="btn_continue_setup">Sazlawdı dawam etiw (%1$d / 4 qaldı)</string>
+    <string name="btn_open_app_settings">Qosımsha Sazlawların Ashıw</string>
+
+    <string name="perm_camera_title">Aldınǵı Kamera Ruxsatı</string>
+    <string name="perm_camera_desc">Aldın ala kórsetpesten joqarı sapalı jasırın selfilerdi túsiredi.</string>
+    <string name="perm_notifications_title">Qáwipsizlik Bildiriwleri</string>
+    <string name="perm_notifications_desc">Android 13+ ta qısqa kamera xızmeti ushın zárúr.</string>
+    <string name="perm_device_admin_title">Qulıp Ekranı Baqlawı</string>
+    <string name="perm_device_admin_desc">Device Admin arqalı qáte PIN, naqısh yamasa parol háreketlerin anıqlaydı.</string>
+    <string name="perm_battery_title">Sheklewsiz Batareya</string>
+    <string name="perm_battery_desc">Android Doze fon rejiminde súwretke alıwdı bloklawınıń aldın aladı.</string>
+    <string name="perm_status_granted">TAYAR</string>
+    <string name="perm_status_pending">ZÁRÚR</string>
+    <string name="perm_status_requesting">QOSILMAQTA…</string>
+
+    <!-- OEM Autostart / Battery Helper -->
+    <string name="xiaomi_card_title">Xiaomi / HyperOS Avto-iske túsiriw</string>
+    <string name="xiaomi_card_desc">MIUI hám HyperOS fon xızmetlerin shekleydi. Dárhal islewi ushın Autostart\'tı qosıń.</string>
+    <string name="xiaomi_card_btn">Autostart Sazlawların Ashıw</string>
+    <string name="oem_battery_btn">Autostart / Batareya Sazlawları</string>
+
+    <!-- Main Dashboard -->
+    <string name="status_armed_title">Qorǵaw qosılǵan</string>
+    <string name="status_paused_title">Qorǵaw óshirilgen</string>
+    <string name="status_attention_title">Ruxsatlar Zárúr</string>
+    <string name="status_armed_desc">Belsendi — %1$s keyin súwretke aladı (%2$s).</string>
+    <string name="status_paused_desc">Qorǵaw óshirilgen — qáte kirgiziw háreketleri esapqa alınbaydı.</string>
+    <string name="status_attention_desc">Sistema sazlawlarında bir yamasa bir neshe ruxsat óshirilgen.</string>
+    <string name="btn_fix_permissions">Ruxsatlardı Tiklew</string>
+    <string name="stat_captures">SÚWRETLER</string>
+    <string name="stat_threshold">SHEGARA</string>
+    <string name="stat_burst">SERIYA</string>
+    <string name="stat_engine">JAǴDAY</string>
+    <string name="stat_standby">TAYAR</string>
+    <string name="stat_capturing">ALMAQTA</string>
+    <string name="threshold_1_short">1-háreket</string>
+    <string name="threshold_2_short">2-háreket</string>
+    <string name="threshold_3_short">3-háreket</string>
+    <string name="burst_1_short">1 súwret</string>
+    <string name="burst_n_short">%1$d súwret</string>
+    <string name="photo_badge_private">%1$d KB • JASIRIN</string>
+
+    <!-- Gallery -->
+    <string name="gallery_section_title">Alınǵan súwretler</string>
+    <string name="gallery_count_singular">1 súwret</string>
+    <string name="gallery_count_plural">%1$d súwret</string>
+    <string name="gallery_empty_title">Házirshe súwretler joq</string>
+    <string name="gallery_empty_desc">Qoyma bos. Alınǵan súwretler ishki yadta jasırın saqlanadı hám sistema galereyasında kórinbeydi.</string>
+    <string name="btn_test_capture">Jasırın Sınaq Súwreti</string>
+    <string name="btn_clear_all">Barlıq Súwretlerdi Óshiriw</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Sazlawlar</string>
+    <string name="settings_section_appearance">KÓRINIS</string>
+    <string name="settings_section_capture">SÚWRETKE ALIW</string>
+    <string name="settings_section_security">QÁWIPSIZLIK</string>
+    <string name="settings_section_storage_system">YAD HÁM SISTEMA</string>
+
+    <!-- Theme & Language Settings -->
+    <string name="settings_theme_label">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_dark">Qarańǵı</string>
+    <string name="theme_light">Jaqtı</string>
+
+    <string name="settings_language_label">Til</string>
+
+    <!-- Failed Attempts Threshold Setting -->
+    <string name="settings_threshold_title">Qáte Háreketler Shegarası</string>
+    <string name="threshold_1">1-qáte hárekette</string>
+    <string name="threshold_2">2-qáte hárekette</string>
+    <string name="threshold_3">3-qáte hárekette</string>
+
+    <!-- Burst Mode Setting -->
+    <string name="settings_burst_title">Hár Triggerdegi Súwretler Sanı</string>
+    <string name="burst_1">1 súwret</string>
+    <string name="burst_2">2 súwret (1s aralıq)</string>
+    <string name="burst_3">3 súwret (1s aralıq)</string>
+
+    <!-- Camera Quality Setting -->
+    <string name="settings_quality_title">Kamera Sapası / Ólshemi</string>
+    <string name="quality_standard">Standart (Eń tez)</string>
+    <string name="quality_high">Joqarı Sapa</string>
+
+    <!-- Security Rows -->
+    <string name="settings_pin_title">Qosımsha Qulpı (PIN Qorǵaw)</string>
+    <string name="settings_pin_enabled_desc">Kúzetiwshini ashıw ushın 4 sanlı PIN talap etiledi</string>
+    <string name="settings_pin_disabled_desc">Óshik — 4 sanlı PIN ornatıw ushın basıń</string>
+    <string name="settings_nomedia_title">Súwretlerdi Galereyadan Jasırıw</string>
+    <string name="settings_nomedia_active_sub">Belsendi — ishki yadta .nomedia jasırılǵan</string>
+    <string name="settings_nomedia_inactive_sub">Ishki filesDir papkasında jasırın saqlanadı</string>
+
+    <!-- Storage & System Rows -->
+    <string name="settings_permissions_autostart_title">Ruxsatlar hám Autostart Tekseriwi</string>
+    <string name="settings_permissions_healthy_sub">Barlıq 4 ruxsat belsendi • Tekseriw ushın basıń</string>
+    <string name="settings_permissions_missing_sub">%1$d ruxsat jetispeydi • Sazlaw ushın basıń</string>
+    <string name="settings_clear_all_title">Barlıq Súwretlerdi Óshiriw</string>
+    <string name="settings_clear_all_sub_count">Jasırın qoymada %1$d súwret bar</string>
+    <string name="settings_clear_all_sub_empty">Qoyma bos</string>
+
+    <!-- Permissions & Autostart Status Dialog -->
+    <string name="dialog_permissions_status_title">Ruxsatlar hám Autostart</string>
+    <string name="btn_recheck_permissions">Jetispeytuǵın Ruxsatlardı Beriw</string>
+    <string name="btn_test_capture_troubleshoot">Tınısh Kamera Sınaǵın Baslaw</string>
+
+    <!-- App Lock PIN Prompt & Setup -->
+    <string name="pin_unlock_title">Kúzetiwshi Qulıplanǵan</string>
+    <string name="pin_unlock_subtitle">Qoymanı kóriw ushın 4 sanlı qáwipsizlik PIN kodın kirgiziń.</string>
+    <string name="pin_error_wrong">PIN qáte. Qayta urınıp kóriń.</string>
+    <string name="pin_setup_create_title">4 Sanlı PIN Jaratıw</string>
+    <string name="pin_setup_confirm_title">4 Sanlı PIN\'di Tastıyıqlań</string>
+    <string name="pin_setup_mismatch">PIN kodlar sáykes kelmedi. Qayta urınıp kóriń.</string>
+    <string name="pin_saved_msg">4 sanlı qosımsha PIN kodı saqlandı.</string>
+    <string name="pin_removed_msg">Qosımsha PIN qulpı óshirildi.</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="dialog_delete_title">Súwretti Óshiriw?</string>
+    <string name="dialog_delete_message">Bul súwret (%1$s) jeke yadtan tolıq óshiriledi.</string>
+    <string name="dialog_clear_all_title">Alınǵan barlıq súwretler óshirilsin be?</string>
+    <string name="dialog_clear_all_message">Alınǵan barlıq %1$d súwret jeke yadtan tolıq óshiriledi.</string>
+    <string name="action_delete">Óshiriw</string>
+    <string name="action_share">Bólisiw</string>
+    <string name="action_cancel">Biykarlaw</string>
+    <string name="action_close">Jabıw</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_sentinel_hero">Kúzetiwshi qáwipsizlik qalqanı hám kamera súwreti</string>
+    <string name="cd_settings">Sazlawlardı ashıw</string>
+    <string name="cd_back">Artqa qaytıw</string>
+    <string name="cd_delete_photo">Súwretti óshiriw</string>
+    <string name="cd_share_photo">Súwretti bólisiw</string>
+    <string name="cd_intruder_photo">%1$s waqtında alınǵan súwret</string>
+    <string name="cd_close_viewer">Súwret kóriwshini jabıw</string>
+    <string name="cd_permission_status">Ruxsat jaǵdayı kórsetkishi</string>
+    <string name="cd_backspace">Sońǵı sandı óshiriw</string>
+
+    <!-- Feedback & Service Messages -->
+    <string name="msg_capture_started">Aldınǵı kameradan tınısh sınaq súwreti alınbaqta…</string>
+    <string name="msg_capture_missing_camera">Sınaq ushın kamera ruxsatı kerek.</string>
+    <string name="msg_captured_silently">Jasırın saqlandı: %1$s</string>
+    <string name="msg_grant_camera_admin_first">Qorǵawdı qosıw ushın dáslep Kamera hám Device Admin ruxsatların beriń.</string>
+    <string name="msg_capture_service_error">Kamera xızmetin iske túsirip bolmadı: %1$s</string>
+    <string name="msg_camera_unavailable">Kamera qurılması tabılmadı.</string>
+    <string name="msg_camera_busy">Kamera bánt yamasa jetkiliksiz.</string>
+    <string name="msg_capture_failed">Súwret alıwda qátelik: %1$s</string>
+    <string name="msg_capture_timeout">Kamera kútiw waqtı tamamlandı.</string>
+    <string name="msg_photo_deleted">Súwret qoymadan óshirildi.</string>
+    <string name="msg_vault_cleared">Barlıq súwretler óshirildi.</string>
+    <string name="msg_all_permissions_ready">Barlıq ruxsatlar berildi. Kúzetiwshi iske qosıldı.</string>
+    <string name="msg_oem_settings_fallback">Qosımsha sazlawları ashıldı. Autostart hám Batareya ruxsatların tekseriń.</string>
+    <string name="msg_share_error">Bul súwretti bólisip bolmadı.</string>
+</resources>

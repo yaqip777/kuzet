@@ -1,0 +1,171 @@
+<resources>
+    <string name="app_name">Наблюдатель</string>
+    <string name="app_subtitle">Хранилище фото злоумышленников</string>
+
+    <!-- Device Admin -->
+    <string name="device_admin_label">Защита блокировки Sentinel</string>
+    <string name="device_admin_description">Отслеживает неудачные попытки разблокировки экрана, чтобы Sentinel скрытно сохранил снимок с фронтальной камеры в личное хранилище.</string>
+    <string name="device_admin_explanation">Sentinel использует права администратора устройства исключительно для обнаружения неверного ввода пароля и скрытной съёмки.</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="capture_channel_name">Защитная съёмка</string>
+    <string name="capture_channel_description">Тихое фоновое уведомление, отображаемое на время создания снимка злоумышленника.</string>
+    <string name="capture_notification_title">Безопасность Sentinel</string>
+    <string name="capture_notification_text">Запись журнала безопасности…</string>
+
+    <!-- Onboarding / One-Time Permission Chain -->
+    <string name="onboarding_badge">РАЗОВАЯ НАСТРОЙКА</string>
+    <string name="onboarding_title">Активируйте защиту Sentinel</string>
+    <string name="onboarding_subtitle">Предоставьте четыре разрешения Android один раз. Sentinel будет скрытно делать фото с фронтальной камеры при неверном вводе пароля на экране блокировки.</string>
+    <string name="btn_grant_all_activate">Выдать все разрешения и включить</string>
+    <string name="btn_continue_setup">Продолжить настройку (осталось %1$d из 4)</string>
+    <string name="btn_open_app_settings">Открыть настройки приложения</string>
+
+    <string name="perm_camera_title">Доступ к фронтальной камере</string>
+    <string name="perm_camera_desc">Скрытно делает снимки высокого качества без предпросмотра.</string>
+    <string name="perm_notifications_title">Уведомления безопасности</string>
+    <string name="perm_notifications_desc">Требуется на Android 13+ для кратковременного фонового сервиса камеры.</string>
+    <string name="perm_device_admin_title">Контроль экрана блокировки</string>
+    <string name="perm_device_admin_desc">Фиксирует неверный ввод PIN, графического ключа или пароля через Device Admin.</string>
+    <string name="perm_battery_title">Без ограничений батареи</string>
+    <string name="perm_battery_desc">Не позволяет режиму Doze блокировать скрытную фоновую съёмку.</string>
+    <string name="perm_status_granted">ГОТОВО</string>
+    <string name="perm_status_pending">ТРЕБУЕТСЯ</string>
+    <string name="perm_status_requesting">АКТИВАЦИЯ…</string>
+
+    <!-- OEM Autostart / Battery Helper -->
+    <string name="xiaomi_card_title">Автозапуск Xiaomi / HyperOS</string>
+    <string name="xiaomi_card_desc">MIUI и HyperOS ограничивают фоновые службы. Включите Автозапуск для мгновенной реакции.</string>
+    <string name="xiaomi_card_btn">Открыть настройки Автозапуска</string>
+    <string name="oem_battery_btn">Автозапуск и батарея OEM</string>
+
+    <!-- Main Dashboard -->
+    <string name="status_armed_title">Защита включена</string>
+    <string name="status_paused_title">Защита отключена</string>
+    <string name="status_attention_title">Нужны разрешения</string>
+    <string name="status_armed_desc">Активно — съёмка после %1$s (%2$s).</string>
+    <string name="status_paused_desc">Защита выключена — неудачные попытки входа игнорируются.</string>
+    <string name="status_attention_desc">Одно или несколько обязательных разрешений были отозваны в системе.</string>
+    <string name="btn_fix_permissions">Восстановить разрешения</string>
+    <string name="stat_captures">СНИМКИ</string>
+    <string name="stat_threshold">ПОРОГ</string>
+    <string name="stat_burst">СЕРИЯ</string>
+    <string name="stat_engine">СТАТУС</string>
+    <string name="stat_standby">ОЖИДАНИЕ</string>
+    <string name="stat_capturing">СЪЁМКА</string>
+    <string name="threshold_1_short">1-я</string>
+    <string name="threshold_2_short">2-я</string>
+    <string name="threshold_3_short">3-я</string>
+    <string name="burst_1_short">1 фото</string>
+    <string name="burst_n_short">%1$d фото</string>
+    <string name="photo_badge_private">%1$d КБ • СКРЫТО</string>
+
+    <!-- Gallery -->
+    <string name="gallery_section_title">Сделанные снимки</string>
+    <string name="gallery_count_singular">1 фото</string>
+    <string name="gallery_count_plural">%1$d фото</string>
+    <string name="gallery_empty_title">Снимков пока нет</string>
+    <string name="gallery_empty_desc">Хранилище пусто. Снимки сохраняются скрытно во внутренней памяти и не отображаются в системной галерее.</string>
+    <string name="btn_test_capture">Тестовый скрытый снимок</string>
+    <string name="btn_clear_all">Очистить все фото</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_appearance">ВНЕШНИЙ ВИД</string>
+    <string name="settings_section_capture">СЪЁМКА</string>
+    <string name="settings_section_security">БЕЗОПАСНОСТЬ</string>
+    <string name="settings_section_storage_system">ХРАНИЛИЩЕ И СИСТЕМА</string>
+
+    <!-- Theme & Language Settings -->
+    <string name="settings_theme_label">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+
+    <string name="settings_language_label">Язык</string>
+
+    <!-- Failed Attempts Threshold Setting -->
+    <string name="settings_threshold_title">Порог неудачных попыток</string>
+    <string name="threshold_1">1-я неверная попытка</string>
+    <string name="threshold_2">2-я неверная попытка</string>
+    <string name="threshold_3">3-я неверная попытка</string>
+
+    <!-- Burst Mode Setting -->
+    <string name="settings_burst_title">Снимков за срабатывание</string>
+    <string name="burst_1">1 фото</string>
+    <string name="burst_2">2 фото (интервал 1с)</string>
+    <string name="burst_3">3 фото (интервал 1с)</string>
+
+    <!-- Camera Quality Setting -->
+    <string name="settings_quality_title">Качество / разрешение камеры</string>
+    <string name="quality_standard">Стандартное (быстрее)</string>
+    <string name="quality_high">Высокое качество</string>
+
+    <!-- Security Rows -->
+    <string name="settings_pin_title">Блокировка приложения (PIN)</string>
+    <string name="settings_pin_enabled_desc">Для входа в Sentinel требуется 4-значный PIN</string>
+    <string name="settings_pin_disabled_desc">Выкл. — переключите, чтобы задать 4-значный PIN</string>
+    <string name="settings_nomedia_title">Скрыть фото из системной галереи</string>
+    <string name="settings_nomedia_active_sub">Активно — файл .nomedia во внутренней памяти</string>
+    <string name="settings_nomedia_inactive_sub">Сохраняется скрытно во внутренней папке filesDir</string>
+
+    <!-- Storage & System Rows -->
+    <string name="settings_permissions_autostart_title">Проверка разрешений и автозапуска</string>
+    <string name="settings_permissions_healthy_sub">Все 4 разрешения активны • Нажмите для проверки</string>
+    <string name="settings_permissions_missing_sub">Не хватает разрешений: %1$d • Нажмите для настройки</string>
+    <string name="settings_clear_all_title">Очистить все фото</string>
+    <string name="settings_clear_all_sub_count">Снимков в скрытом хранилище: %1$d</string>
+    <string name="settings_clear_all_sub_empty">Хранилище пусто</string>
+
+    <!-- Permissions & Autostart Status Dialog -->
+    <string name="dialog_permissions_status_title">Разрешения и автозапуск</string>
+    <string name="btn_recheck_permissions">Выдать недостающие разрешения</string>
+    <string name="btn_test_capture_troubleshoot">Запустить тест скрытой камеры</string>
+
+    <!-- App Lock PIN Prompt & Setup -->
+    <string name="pin_unlock_title">Sentinel заблокирован</string>
+    <string name="pin_unlock_subtitle">Введите 4-значный PIN-код безопасности для доступа к снимкам.</string>
+    <string name="pin_error_wrong">Неверный PIN. Попробуйте ещё раз.</string>
+    <string name="pin_setup_create_title">Создайте 4-значный PIN</string>
+    <string name="pin_setup_confirm_title">Подтвердите 4-значный PIN</string>
+    <string name="pin_setup_mismatch">PIN-коды не совпадают. Повторите попытку.</string>
+    <string name="pin_saved_msg">4-значный PIN блокировки сохранён.</string>
+    <string name="pin_removed_msg">PIN блокировки отключён.</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="dialog_delete_title">Удалить снимок?</string>
+    <string name="dialog_delete_message">Фото (%1$s) будет безвозвратно удалено из личного хранилища.</string>
+    <string name="dialog_clear_all_title">Удалить все сохранённые фото?</string>
+    <string name="dialog_clear_all_message">Все %1$d снимков злоумышленников будут безвозвратно удалены.</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_sentinel_hero">Иллюстрация щита безопасности и камеры Sentinel</string>
+    <string name="cd_settings">Открыть настройки</string>
+    <string name="cd_back">Назад</string>
+    <string name="cd_delete_photo">Удалить снимок</string>
+    <string name="cd_share_photo">Поделиться снимком</string>
+    <string name="cd_intruder_photo">Снимок злоумышленника от %1$s</string>
+    <string name="cd_close_viewer">Закрыть просмотр</string>
+    <string name="cd_permission_status">Индикатор статуса разрешения</string>
+    <string name="cd_backspace">Удалить последнюю цифру</string>
+
+    <!-- Feedback & Service Messages -->
+    <string name="msg_capture_started">Выполняется тихая тестовая съёмка…</string>
+    <string name="msg_capture_missing_camera">Для теста требуется разрешение камеры.</string>
+    <string name="msg_captured_silently">Скрытно сохранено: %1$s</string>
+    <string name="msg_grant_camera_admin_first">Сначала выдайте разрешения камеры и Device Admin.</string>
+    <string name="msg_capture_service_error">Не удалось запустить службу камеры: %1$s</string>
+    <string name="msg_camera_unavailable">Камера недоступна на устройстве.</string>
+    <string name="msg_camera_busy">Камера занята или недоступна.</string>
+    <string name="msg_capture_failed">Ошибка съёмки: %1$s</string>
+    <string name="msg_capture_timeout">Превышено время ожидания камеры.</string>
+    <string name="msg_photo_deleted">Снимок удалён из хранилища.</string>
+    <string name="msg_vault_cleared">Все снимки удалены.</string>
+    <string name="msg_all_permissions_ready">Все разрешения выданы. Sentinel активирован.</string>
+    <string name="msg_oem_settings_fallback">Открыты настройки приложения. Проверьте автозапуск и батарею.</string>
+    <string name="msg_share_error">Не удалось поделиться снимком.</string>
+</resources>

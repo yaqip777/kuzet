@@ -1,0 +1,171 @@
+<resources>
+    <string name="app_name">Kuzatuvchi</string>
+    <string name="app_subtitle">Buzg\'unchi Selfi Ombori</string>
+
+    <!-- Device Admin -->
+    <string name="device_admin_label">Sentinel Qulf Himoyasi</string>
+    <string name="device_admin_description">Noto\'g\'ri qulfdan chiqarish urinishlarini kuzatib, old kamera orqali yashirin rasmni shaxsiy omborga saqlaydi.</string>
+    <string name="device_admin_explanation">Sentinel qurilma ma\'muriyati ruxsatidan faqat noto\'g\'ri parol urinishlarini aniqlash va yashirin rasm olish uchun foydalanadi.</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="capture_channel_name">Xavfsizlik Tasvirga Olishi</string>
+    <string name="capture_channel_description">Buzg\'unchi rasmini olish paytida qisqa muddat ko\'rinadigan jim bildirishnoma.</string>
+    <string name="capture_notification_title">Sentinel Xavfsizlik</string>
+    <string name="capture_notification_text">Qurilma jurnali saqlanmoqda…</string>
+
+    <!-- Onboarding / One-Time Permission Chain -->
+    <string name="onboarding_badge">BIR MARTALIK SOZLASH</string>
+    <string name="onboarding_title">Qurilma Himoyasini Yoqing</string>
+    <string name="onboarding_subtitle">To\'rtta asosiy Android ruxsatini bir marta bering. Kimdir qulf ekranida noto\'g\'ri parol kiritsa, Sentinel old kameradan yashirin rasmga oladi.</string>
+    <string name="btn_grant_all_activate">Barcha Ruxsatlarni Berish va Faollashtirish</string>
+    <string name="btn_continue_setup">Sozlashni davom ettirish (%1$d / 4 qoldi)</string>
+    <string name="btn_open_app_settings">Ilova Sozlamalarini Ochish</string>
+
+    <string name="perm_camera_title">Old Kameraga Ruxsat</string>
+    <string name="perm_camera_desc">Oldindan ko\'rishsiz yuqori sifatli yashirin selfilarni oladi.</string>
+    <string name="perm_notifications_title">Xavfsizlik Bildirishnomalari</string>
+    <string name="perm_notifications_desc">Android 13+ da qisqa kamera xizmati uchun zarur.</string>
+    <string name="perm_device_admin_title">Qulf Ekrani Nazorati</string>
+    <string name="perm_device_admin_desc">Device Admin orqali noto\'g\'ri PIN, naqsh yoki parol urinishlarini aniqlaydi.</string>
+    <string name="perm_battery_title">Cheklovsiz Batareya</string>
+    <string name="perm_battery_desc">Android Doze fon rejimida rasm olishni bloklashining oldini oladi.</string>
+    <string name="perm_status_granted">TAYYOR</string>
+    <string name="perm_status_pending">KERAK</string>
+    <string name="perm_status_requesting">FAOLLASHMOQDA…</string>
+
+    <!-- OEM Autostart / Battery Helper -->
+    <string name="xiaomi_card_title">Xiaomi / HyperOS Avto-ishga tushirish</string>
+    <string name="xiaomi_card_desc">MIUI va HyperOS fon xizmatlarini cheklaydi. Darhol ishlashi uchun Autostart\'ni yoqing.</string>
+    <string name="xiaomi_card_btn">Autostart Sozlamalarini Ochish</string>
+    <string name="oem_battery_btn">Autostart / Batareya Sozlamalari</string>
+
+    <!-- Main Dashboard -->
+    <string name="status_armed_title">Himoya Yoqilgan</string>
+    <string name="status_paused_title">Himoya O\'chirilgan</string>
+    <string name="status_attention_title">Ruxsatlar Kerak</string>
+    <string name="status_armed_desc">Faol — %1$s dan keyin tasvirga oladi (%2$s).</string>
+    <string name="status_paused_desc">Himoya o\'chirilgan — noto\'g\'ri urinishlar e\'tiborsiz qoldiriladi.</string>
+    <string name="status_attention_desc">Tizim sozlamalarida bir yoki bir nechta ruxsat o\'chirilgan.</string>
+    <string name="btn_fix_permissions">Ruxsatlarni Tiklash</string>
+    <string name="stat_captures">RASMLAR</string>
+    <string name="stat_threshold">CHEGARA</string>
+    <string name="stat_burst">SERIYA</string>
+    <string name="stat_engine">HOLAT</string>
+    <string name="stat_standby">TAYYOR</string>
+    <string name="stat_capturing">OLMOQDA</string>
+    <string name="threshold_1_short">1-urinish</string>
+    <string name="threshold_2_short">2-urinish</string>
+    <string name="threshold_3_short">3-urinish</string>
+    <string name="burst_1_short">1 rasm</string>
+    <string name="burst_n_short">%1$d rasm</string>
+    <string name="photo_badge_private">%1$d KB • MAXFIY</string>
+
+    <!-- Gallery -->
+    <string name="gallery_section_title">Olingan rasmlar</string>
+    <string name="gallery_count_singular">1 ta rasm</string>
+    <string name="gallery_count_plural">%1$d ta rasm</string>
+    <string name="gallery_empty_title">Hozircha Rasmlar Yo\'q</string>
+    <string name="gallery_empty_desc">Ombor bo\'sh. Olingan rasmlar ichki xotirada maxfiy saqlanadi va tizim galereyasida ko\'rinmaydi.</string>
+    <string name="btn_test_capture">Yashirin Sinov Tasviri</string>
+    <string name="btn_clear_all">Barcha Rasmlarni O\'chirish</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Sozlamalar</string>
+    <string name="settings_section_appearance">KO\'RINISH</string>
+    <string name="settings_section_capture">TASVIRGA OLISH</string>
+    <string name="settings_section_security">XAVFSIZLIK</string>
+    <string name="settings_section_storage_system">XOTIRA VA TIZIM</string>
+
+    <!-- Theme & Language Settings -->
+    <string name="settings_theme_label">Mavzu</string>
+    <string name="theme_system">Tizim</string>
+    <string name="theme_dark">Qorong\'i</string>
+    <string name="theme_light">Yorug\'</string>
+
+    <string name="settings_language_label">Til</string>
+
+    <!-- Failed Attempts Threshold Setting -->
+    <string name="settings_threshold_title">Noto\'g\'ri Urinishlar Chegarasi</string>
+    <string name="threshold_1">1-noto\'g\'ri urinishda</string>
+    <string name="threshold_2">2-noto\'g\'ri urinishda</string>
+    <string name="threshold_3">3-noto\'g\'ri urinishda</string>
+
+    <!-- Burst Mode Setting -->
+    <string name="settings_burst_title">Har Bir Triggerda Rasmlar Soni</string>
+    <string name="burst_1">1 ta rasm</string>
+    <string name="burst_2">2 ta rasm (1s oraliq)</string>
+    <string name="burst_3">3 ta rasm (1s oraliq)</string>
+
+    <!-- Camera Quality Setting -->
+    <string name="settings_quality_title">Kamera Sifati / O\'lchami</string>
+    <string name="quality_standard">Standart (Eng tez)</string>
+    <string name="quality_high">Yuqori Sifat</string>
+
+    <!-- Security Rows -->
+    <string name="settings_pin_title">Ilova Qulfi (PIN Himoya)</string>
+    <string name="settings_pin_enabled_desc">Sentinel\'ni ochish uchun 4 xonali PIN talab qilinadi</string>
+    <string name="settings_pin_disabled_desc">O\'chiq — 4 xonali PIN o\'rnatish uchun bosing</string>
+    <string name="settings_nomedia_title">Rasmlarni Galereyadan Yashirish</string>
+    <string name="settings_nomedia_active_sub">Faol — ichki xotirada .nomedia yashirilgan</string>
+    <string name="settings_nomedia_inactive_sub">Ichki filesDir papkasida maxfiy saqlanadi</string>
+
+    <!-- Storage & System Rows -->
+    <string name="settings_permissions_autostart_title">Ruxsatlar va Autostart Tekshiruvi</string>
+    <string name="settings_permissions_healthy_sub">Barcha 4 ruxsat faol • Tekshirish uchun bosing</string>
+    <string name="settings_permissions_missing_sub">%1$d ta ruxsat yetishmayapti • Tiklash uchun bosing</string>
+    <string name="settings_clear_all_title">Barcha Rasmlarni O\'chirish</string>
+    <string name="settings_clear_all_sub_count">Maxfiy omborda %1$d ta rasm bor</string>
+    <string name="settings_clear_all_sub_empty">Ombor bo\'sh</string>
+
+    <!-- Permissions & Autostart Status Dialog -->
+    <string name="dialog_permissions_status_title">Ruxsatlar va Autostart</string>
+    <string name="btn_recheck_permissions">Yetishmayotgan Ruxsatlarni Berish</string>
+    <string name="btn_test_capture_troubleshoot">Jim Kamera Sinovini Boshlash</string>
+
+    <!-- App Lock PIN Prompt & Setup -->
+    <string name="pin_unlock_title">Sentinel Qulflangan</string>
+    <string name="pin_unlock_subtitle">Omborini ko\'rish uchun 4 xonali xavfsizlik PIN kodini kiriting.</string>
+    <string name="pin_error_wrong">PIN noto\'g\'ri. Qayta urinib ko\'ring.</string>
+    <string name="pin_setup_create_title">4 Xonali PIN Yaratish</string>
+    <string name="pin_setup_confirm_title">4 Xonali PIN\'ni Tasdiqlang</string>
+    <string name="pin_setup_mismatch">PIN kodlar mos kelmadi. Qayta urinib ko\'ring.</string>
+    <string name="pin_saved_msg">4 xonali ilova PIN kodi saqlandi.</string>
+    <string name="pin_removed_msg">Ilova PIN qulfi o\'chirildi.</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="dialog_delete_title">Rasmni O\'chirish?</string>
+    <string name="dialog_delete_message">Bu rasm (%1$s) shaxsiy xotiradan butunlay o\'chiriladi.</string>
+    <string name="dialog_clear_all_title">Barcha olingan rasmlarni o\'chirilsinmi?</string>
+    <string name="dialog_clear_all_message">Olingan barcha %1$d ta rasm shaxsiy xotiradan butunlay o\'chiriladi.</string>
+    <string name="action_delete">O\'chirish</string>
+    <string name="action_share">Ulashish</string>
+    <string name="action_cancel">Bekor qilish</string>
+    <string name="action_close">Yopish</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_sentinel_hero">Sentinel xavfsizlik qalqoni va kamera tasviri</string>
+    <string name="cd_settings">Sozlamalarni ochish</string>
+    <string name="cd_back">Ortga qaytish</string>
+    <string name="cd_delete_photo">Rasmni o\'chirish</string>
+    <string name="cd_share_photo">Rasmni ulashish</string>
+    <string name="cd_intruder_photo">%1$s da olingan buzg\'unchi rasmi</string>
+    <string name="cd_close_viewer">Rasm ko\'ruvchini yopish</string>
+    <string name="cd_permission_status">Ruxsat holati indikatori</string>
+    <string name="cd_backspace">Oxirgi raqamni o\'chirish</string>
+
+    <!-- Feedback & Service Messages -->
+    <string name="msg_capture_started">Old kameradan jim sinov tasviri olinmoqda…</string>
+    <string name="msg_capture_missing_camera">Sinov uchun kamera ruxsati kerak.</string>
+    <string name="msg_captured_silently">Yashirin saqlandi: %1$s</string>
+    <string name="msg_grant_camera_admin_first">Himoyani yoqish uchun avval Kamera va Device Admin ruxsatlarini bering.</string>
+    <string name="msg_capture_service_error">Kamera xizmatini ishga tushirib bo\'lmadi: %1$s</string>
+    <string name="msg_camera_unavailable">Kamera qurilmasi topilmadi.</string>
+    <string name="msg_camera_busy">Kamera band yoki mavjud emas.</string>
+    <string name="msg_capture_failed">Rasm olishda xatolik: %1$s</string>
+    <string name="msg_capture_timeout">Kamera kutish vaqti tugadi.</string>
+    <string name="msg_photo_deleted">Rasm ombordan o\'chirildi.</string>
+    <string name="msg_vault_cleared">Barcha buzg\'unchi rasmlari o\'chirildi.</string>
+    <string name="msg_all_permissions_ready">Barcha ruxsatlar berildi. Sentinel faollashtirildi.</string>
+    <string name="msg_oem_settings_fallback">Ilova sozlamalari ochildi. Autostart va Batareya ruxsatlarini tekshiring.</string>
+    <string name="msg_share_error">Bu rasmni ulashib bo\'lmadi.</string>
+</resources>

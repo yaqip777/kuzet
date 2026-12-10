@@ -1,0 +1,171 @@
+<resources>
+    <string name="app_name">Бақлаушы</string>
+    <string name="app_subtitle">Құпия селфи қоймасы</string>
+
+    <!-- Device Admin -->
+    <string name="device_admin_label">Бақлаушы құлып қорғауы</string>
+    <string name="device_admin_description">Қате құлып ашу әрекеттерін бақылап, алдыңғы камера арқылы жасырын суретті жеке қоймаға сақтайды.</string>
+    <string name="device_admin_explanation">Бақлаушы құрылғы әкімшісі рұқсатын тек қате құпиясөз енгізу әрекеттерін анықтау және жасырын сурет түсіру үшін пайдаланады.</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="capture_channel_name">Қауіпсіздік түсірілімі</string>
+    <string name="capture_channel_description">Сурет түсіру кезінде қысқа уақыт көрінетін дыбыссыз хабарландыру.</string>
+    <string name="capture_notification_title">Бақлаушы қауіпсіздігі</string>
+    <string name="capture_notification_text">Құрылғы журналы сақталуда…</string>
+
+    <!-- Onboarding / One-Time Permission Chain -->
+    <string name="onboarding_badge">БІР РЕТТІК БАПТАУ</string>
+    <string name="onboarding_title">Құрылғы қорғауын қосыңыз</string>
+    <string name="onboarding_subtitle">Төрт негізгі Android рұқсатын бір рет беріңіз. Біреу құлып экранында қате құпиясөз енгізсе, Бақлаушы алдыңғы камерамен жасырын сурет түсіреді.</string>
+    <string name="btn_grant_all_activate">Барлық рұқсаттарды беру және қосу</string>
+    <string name="btn_continue_setup">Баптауды жалғастыру (%1$d / 4 қалды)</string>
+    <string name="btn_open_app_settings">Қолданба баптауларын ашу</string>
+
+    <string name="perm_camera_title">Алдыңғы камераға рұқсат</string>
+    <string name="perm_camera_desc">Алдын ала көрсетусіз жоғары сапалы жасырын селфи түсіреді.</string>
+    <string name="perm_notifications_title">Қауіпсіздік хабарландырулары</string>
+    <string name="perm_notifications_desc">Android 13+ жүйесінде қысқа камера қызметі үшін қажет.</string>
+    <string name="perm_device_admin_title">Құлып экранын бақылау</string>
+    <string name="perm_device_admin_desc">Device Admin арқылы қате PIN, өрнек немесе құпиясөз әрекеттерін анықтайды.</string>
+    <string name="perm_battery_title">Шектеусіз батарея</string>
+    <string name="perm_battery_desc">Android Doze фондық режимде сурет түсіруді бұғаттауына жол бермейді.</string>
+    <string name="perm_status_granted">ДАЙЫН</string>
+    <string name="perm_status_pending">ҚАЖЕТ</string>
+    <string name="perm_status_requesting">ҚОСЫЛУДА…</string>
+
+    <!-- OEM Autostart / Battery Helper -->
+    <string name="xiaomi_card_title">Xiaomi / HyperOS автоіске қосу</string>
+    <string name="xiaomi_card_desc">MIUI және HyperOS фондық қызметтерді шектейді. Лезде жұмыс істеуі үшін Autostart функциясын қосыңыз.</string>
+    <string name="xiaomi_card_btn">Autostart баптауларын ашу</string>
+    <string name="oem_battery_btn">Autostart / Батарея баптаулары</string>
+
+    <!-- Main Dashboard -->
+    <string name="status_armed_title">Қорғау қосулы</string>
+    <string name="status_paused_title">Қорғау өшірулі</string>
+    <string name="status_attention_title">Рұқсаттар қажет</string>
+    <string name="status_armed_desc">Белсенді — %1$s кейін түсіреді (%2$s).</string>
+    <string name="status_paused_desc">Қорғау өшірулі — қате енгізу әрекеттері еленбейді.</string>
+    <string name="status_attention_desc">Жүйе баптауларында бір немесе бірнеше рұқсат өшірілген.</string>
+    <string name="btn_fix_permissions">Рұқсаттарды қалпына келтіру</string>
+    <string name="stat_captures">СУРЕТТЕР</string>
+    <string name="stat_threshold">ШЕК</string>
+    <string name="stat_burst">СЕРИЯ</string>
+    <string name="stat_engine">КҮЙІ</string>
+    <string name="stat_standby">КҮТУ</string>
+    <string name="stat_capturing">ТҮСІРУ</string>
+    <string name="threshold_1_short">1-әрекет</string>
+    <string name="threshold_2_short">2-әрекет</string>
+    <string name="threshold_3_short">3-әрекет</string>
+    <string name="burst_1_short">1 сурет</string>
+    <string name="burst_n_short">%1$d сурет</string>
+    <string name="photo_badge_private">%1$d КБ • ҚҰПИЯ</string>
+
+    <!-- Gallery -->
+    <string name="gallery_section_title">Түсірілген суреттер</string>
+    <string name="gallery_count_singular">1 сурет</string>
+    <string name="gallery_count_plural">%1$d сурет</string>
+    <string name="gallery_empty_title">Әзірге суреттер жоқ</string>
+    <string name="gallery_empty_desc">Қойма бос. Түсірілген суреттер ішкі жадта құпия сақталады және жүйелік галереяда көрінбейді.</string>
+    <string name="btn_test_capture">Жасырын сынақ суреті</string>
+    <string name="btn_clear_all">Барлық суреттерді жою</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Баптаулар</string>
+    <string name="settings_section_appearance">СЫРТҚЫ ТҮРІ</string>
+    <string name="settings_section_capture">ТҮСІРУ</string>
+    <string name="settings_section_security">ҚАУІПСІЗДІК</string>
+    <string name="settings_section_storage_system">ЖАД ЖӘНЕ ЖҮЙЕ</string>
+
+    <!-- Theme & Language Settings -->
+    <string name="settings_theme_label">Тақырып</string>
+    <string name="theme_system">Жүйелік</string>
+    <string name="theme_dark">Қараңғы</string>
+    <string name="theme_light">Жарық</string>
+
+    <string name="settings_language_label">Тіл</string>
+
+    <!-- Failed Attempts Threshold Setting -->
+    <string name="settings_threshold_title">Қате әрекеттер шегі</string>
+    <string name="threshold_1">1-қате әрекетте</string>
+    <string name="threshold_2">2-қате әрекетте</string>
+    <string name="threshold_3">3-қате әрекетте</string>
+
+    <!-- Burst Mode Setting -->
+    <string name="settings_burst_title">Бір іске қосылудағы сурет саны</string>
+    <string name="burst_1">1 сурет</string>
+    <string name="burst_2">2 сурет (1с аралық)</string>
+    <string name="burst_3">3 сурет (1с аралық)</string>
+
+    <!-- Camera Quality Setting -->
+    <string name="settings_quality_title">Камера сапасы / ажыратымдылығы</string>
+    <string name="quality_standard">Стандартты (Ең жылдам)</string>
+    <string name="quality_high">Жоғары сапа</string>
+
+    <!-- Security Rows -->
+    <string name="settings_pin_title">Қолданба құлпы (PIN қорғау)</string>
+    <string name="settings_pin_enabled_desc">Бақлаушыны ашу үшін 4 таңбалы PIN қажет</string>
+    <string name="settings_pin_disabled_desc">Өшірулі — 4 таңбалы PIN орнату үшін басыңыз</string>
+    <string name="settings_nomedia_title">Суреттерді галереядан жасыру</string>
+    <string name="settings_nomedia_active_sub">Белсенді — ішкі жадта .nomedia жасырылған</string>
+    <string name="settings_nomedia_inactive_sub">Ішкі filesDir қалтасында құпия сақталады</string>
+
+    <!-- Storage & System Rows -->
+    <string name="settings_permissions_autostart_title">Рұқсаттар және автоіске қосу тексерісі</string>
+    <string name="settings_permissions_healthy_sub">Барлық 4 рұқсат белсенді • Тексеру үшін басыңыз</string>
+    <string name="settings_permissions_missing_sub">%1$d рұқсат жетіспейді • Баптау үшін басыңыз</string>
+    <string name="settings_clear_all_title">Барлық суреттерді жою</string>
+    <string name="settings_clear_all_sub_count">Құпия қоймада %1$d сурет бар</string>
+    <string name="settings_clear_all_sub_empty">Қойма бос</string>
+
+    <!-- Permissions & Autostart Status Dialog -->
+    <string name="dialog_permissions_status_title">Рұқсаттар және автоіске қосу</string>
+    <string name="btn_recheck_permissions">Жетіспейтін рұқсаттарды беру</string>
+    <string name="btn_test_capture_troubleshoot">Дыбыссыз камера сынағын іске қосу</string>
+
+    <!-- App Lock PIN Prompt & Setup -->
+    <string name="pin_unlock_title">Бақлаушы құлыпталған</string>
+    <string name="pin_unlock_subtitle">Қойманы көру үшін 4 таңбалы қауіпсіздік PIN кодын енгізіңіз.</string>
+    <string name="pin_error_wrong">PIN қате. Қайта байқап көріңіз.</string>
+    <string name="pin_setup_create_title">4 таңбалы PIN жасау</string>
+    <string name="pin_setup_confirm_title">4 таңбалы PIN растау</string>
+    <string name="pin_setup_mismatch">PIN кодтар сәйкес келмеді. Қайта енгізіңіз.</string>
+    <string name="pin_saved_msg">4 таңбалы қолданба PIN коды сақталды.</string>
+    <string name="pin_removed_msg">Қолданба PIN құлпы өшірілді.</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="dialog_delete_title">Суретті жою?</string>
+    <string name="dialog_delete_message">Бұл сурет (%1$s) жеке жадтан біржола жойылады.</string>
+    <string name="dialog_clear_all_title">Түсірілген барлық суреттерді жою?</string>
+    <string name="dialog_clear_all_message">Түсірілген барлық %1$d сурет жеке жадтан біржола жойылады.</string>
+    <string name="action_delete">Жою</string>
+    <string name="action_share">Бөлісу</string>
+    <string name="action_cancel">Болдырмау</string>
+    <string name="action_close">Жабу</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_sentinel_hero">Бақлаушы қауіпсіздік қалқаны мен камера бейнесі</string>
+    <string name="cd_settings">Баптауларды ашу</string>
+    <string name="cd_back">Артқа қайту</string>
+    <string name="cd_delete_photo">Суретті жою</string>
+    <string name="cd_share_photo">Суретті бөлісу</string>
+    <string name="cd_intruder_photo">%1$s уақытында түсірілген сурет</string>
+    <string name="cd_close_viewer">Сурет қарауды жабу</string>
+    <string name="cd_permission_status">Рұқсат күйінің индикаторы</string>
+    <string name="cd_backspace">Соңғы санды өшіру</string>
+
+    <!-- Feedback & Service Messages -->
+    <string name="msg_capture_started">Алдыңғы камерадан дыбыссыз сынақ суреті түсірілуде…</string>
+    <string name="msg_capture_missing_camera">Сынақ үшін камера рұқсаты қажет.</string>
+    <string name="msg_captured_silently">Жасырын сақталды: %1$s</string>
+    <string name="msg_grant_camera_admin_first">Қорғауды қосу үшін алдымен Камера және Device Admin рұқсаттарын беріңіз.</string>
+    <string name="msg_capture_service_error">Камера қызметін іске қосу мүмкін болмады: %1$s</string>
+    <string name="msg_camera_unavailable">Камера құрылғысы табылмады.</string>
+    <string name="msg_camera_busy">Камера бос емес немесе қолжетімсіз.</string>
+    <string name="msg_capture_failed">Сурет түсіру қатесі: %1$s</string>
+    <string name="msg_capture_timeout">Камера күту уақыты аяқталды.</string>
+    <string name="msg_photo_deleted">Сурет қоймадан жойылды.</string>
+    <string name="msg_vault_cleared">Барлық суреттер жойылды.</string>
+    <string name="msg_all_permissions_ready">Барлық рұқсаттар берілді. Бақлаушы іске қосылды.</string>
+    <string name="msg_oem_settings_fallback">Қолданба баптаулары ашылды. Autostart және Батарея рұқсаттарын тексеріңіз.</string>
+    <string name="msg_share_error">Бұл суретті бөлісу мүмкін болмады.</string>
+</resources>
