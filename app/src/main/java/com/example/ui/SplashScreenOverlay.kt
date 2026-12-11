@@ -277,25 +277,33 @@ fun SplashScreenOverlay(
                     translationY = titleSlideFraction.value * slideDistancePx
                 }
             ) {
-                Text(
+                SingleLineAutoText(
                     text = stringResource(R.string.app_name),
-                    fontFamily = SpaceGroteskFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 31.sp,
-                    letterSpacing = (-0.4).sp,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = SpaceGroteskFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 31.sp,
+                        letterSpacing = (-0.4).sp,
+                    ),
                     color = titleColor,
+                    minFontSize = 20.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("splash_app_name")
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("splash_app_name")
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
+                SingleLineAutoText(
                     text = stringResource(R.string.app_subtitle),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        letterSpacing = 1.1.sp,
+                    ),
                     color = emeraldAccent,
-                    letterSpacing = 1.1.sp,
-                    textAlign = TextAlign.Center
+                    minFontSize = 9.5.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(22.dp))

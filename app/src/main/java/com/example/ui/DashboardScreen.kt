@@ -64,8 +64,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.IntruderPhoto
@@ -116,15 +118,20 @@ fun DashboardScreen(
                     }
                 },
                 title = {
-                    Column {
-                        Text(
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SingleLineAutoText(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            minFontSize = 15.sp,
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        Text(
+                        SingleLineAutoText(
                             text = stringResource(R.string.app_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            minFontSize = 10.sp,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 },
@@ -289,17 +296,17 @@ private fun MasterProtectionToggleCard(
                         )
                     }
                 }
-                .padding(20.dp),
+                .padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(54.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(statusContainer),
                     contentAlignment = Alignment.Center
@@ -308,7 +315,7 @@ private fun MasterProtectionToggleCard(
                         imageVector = shieldIcon,
                         contentDescription = null,
                         tint = statusAccent,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(30.dp)
                     )
                 }
 
@@ -318,7 +325,8 @@ private fun MasterProtectionToggleCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Box(
                             modifier = Modifier
@@ -326,18 +334,25 @@ private fun MasterProtectionToggleCard(
                                 .clip(CircleShape)
                                 .background(statusAccent)
                         )
-                        Text(
+                        SingleLineAutoText(
                             text = statusTitle,
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = statusAccent
+                            color = statusAccent,
+                            minFontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
                         )
                     }
-                    Text(
+                    SingleLineAutoText(
                         text = statusDescription,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 12.sp,
+                            letterSpacing = 0.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        minFontSize = 10.sp,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -362,14 +377,18 @@ private fun MasterProtectionToggleCard(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
                         .testTag("restore_permissions_button")
                 ) {
-                    Text(
+                    SingleLineAutoText(
                         text = stringResource(R.string.btn_fix_permissions),
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge,
+                        minFontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -380,23 +399,27 @@ private fun MasterProtectionToggleCard(
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 TelemetryMetric(
                     label = stringResource(R.string.stat_captures),
                     value = state.photos.size.toString(),
-                    accent = MaterialTheme.colorScheme.onSurface
+                    accent = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
                 TelemetryMetric(
                     label = stringResource(R.string.stat_threshold),
                     value = thresholdLabel.uppercase(),
-                    accent = MaterialTheme.colorScheme.onSurface
+                    accent = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
                 TelemetryMetric(
                     label = stringResource(R.string.stat_burst),
                     value = "${state.burstPhotoCount}X",
-                    accent = MaterialTheme.colorScheme.onSurface
+                    accent = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
                 TelemetryMetric(
                     label = stringResource(R.string.stat_engine),
@@ -405,7 +428,8 @@ private fun MasterProtectionToggleCard(
                     } else {
                         stringResource(R.string.stat_standby)
                     },
-                    accent = if (state.isCapturing) SignalEmerald else statusAccent
+                    accent = if (state.isCapturing) SignalEmerald else statusAccent,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -417,17 +441,37 @@ private fun TelemetryMetric(
     label: String,
     value: String,
     accent: Color,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        SingleLineAutoText(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 9.5.sp,
+                lineHeight = 12.sp,
+                letterSpacing = 0.3.sp,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minFontSize = 8.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
-        Text(
+        SingleLineAutoText(
             text = value,
-            style = MaterialTheme.typography.labelMedium,
-            color = accent
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                letterSpacing = 0.2.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = accent,
+            minFontSize = 9.5.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -443,10 +487,14 @@ private fun GallerySectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        SingleLineAutoText(
             text = stringResource(R.string.gallery_section_title),
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
+            minFontSize = 14.sp,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 10.dp)
         )
         Surface(
             shape = RoundedCornerShape(50),
@@ -460,6 +508,9 @@ private fun GallerySectionHeader(
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
             )
         }
@@ -532,23 +583,24 @@ private fun IntruderPhotoCard(
             // Exact Date and Time overlay (e.g., 09.12.2026 • 21:40:15)
             Column(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .align(Alignment.BottomStart)
                     .padding(horizontal = 10.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(
+                SingleLineAutoText(
                     text = photo.formattedDateTime,
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    minFontSize = 9.sp,
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Text(
+                SingleLineAutoText(
                     text = stringResource(R.string.photo_badge_private, photo.fileSizeKb),
                     style = MaterialTheme.typography.labelSmall,
                     color = SignalEmerald,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    minFontSize = 9.sp,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -589,15 +641,20 @@ private fun EmptyVaultCard() {
                 )
             }
 
-            Text(
+            SingleLineAutoText(
                 text = stringResource(R.string.gallery_empty_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                minFontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
             Text(
                 text = stringResource(R.string.gallery_empty_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

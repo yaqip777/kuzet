@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,7 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
@@ -137,25 +140,38 @@ fun IntruderPhotoViewerDialog(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        SingleLineAutoText(
                             text = photo.formattedDateTime,
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            minFontSize = 13.sp,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Row(
                             horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
+                            SingleLineAutoText(
                                 text = photo.fileName,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = SignalEmerald
+                                color = SignalEmerald,
+                                minFontSize = 10.sp,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
                             )
                             Text(
                                 text = "${photo.fileSizeKb} KB",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -167,6 +183,7 @@ fun IntruderPhotoViewerDialog(
                         OutlinedButton(
                             onClick = { onShareRequest(photo) },
                             shape = MaterialTheme.shapes.medium,
+                            contentPadding = PaddingValues(horizontal = 10.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
@@ -177,10 +194,12 @@ fun IntruderPhotoViewerDialog(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
+                            Spacer(modifier = Modifier.width(6.dp))
+                            SingleLineAutoText(
                                 text = stringResource(R.string.action_share),
-                                style = MaterialTheme.typography.labelLarge
+                                style = MaterialTheme.typography.labelLarge,
+                                minFontSize = 10.5.sp,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                         }
 
@@ -191,6 +210,7 @@ fun IntruderPhotoViewerDialog(
                                 contentColor = Color.White
                             ),
                             shape = MaterialTheme.shapes.medium,
+                            contentPadding = PaddingValues(horizontal = 10.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
@@ -201,10 +221,12 @@ fun IntruderPhotoViewerDialog(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
+                            Spacer(modifier = Modifier.width(6.dp))
+                            SingleLineAutoText(
                                 text = stringResource(R.string.action_delete),
-                                style = MaterialTheme.typography.labelLarge
+                                style = MaterialTheme.typography.labelLarge,
+                                minFontSize = 10.5.sp,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                         }
                     }
@@ -226,14 +248,16 @@ fun DeletePhotoConfirmDialog(
         title = {
             Text(
                 text = stringResource(R.string.dialog_delete_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         text = {
             Text(
                 text = stringResource(R.string.dialog_delete_message, photo.fileName),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {
@@ -245,12 +269,22 @@ fun DeletePhotoConfirmDialog(
                 ),
                 modifier = Modifier.testTag("confirm_delete_photo_button")
             ) {
-                Text(text = stringResource(R.string.action_delete))
+                Text(
+                    text = stringResource(R.string.action_delete),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     )
@@ -268,14 +302,16 @@ fun ClearVaultConfirmDialog(
         title = {
             Text(
                 text = stringResource(R.string.dialog_clear_all_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         text = {
             Text(
                 text = stringResource(R.string.dialog_clear_all_message, photoCount),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {
@@ -287,12 +323,21 @@ fun ClearVaultConfirmDialog(
                 ),
                 modifier = Modifier.testTag("confirm_clear_vault_button")
             ) {
-                Text(text = stringResource(R.string.btn_clear_all))
+                SingleLineAutoText(
+                    text = stringResource(R.string.btn_clear_all),
+                    style = MaterialTheme.typography.labelLarge,
+                    minFontSize = 10.5.sp
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     )

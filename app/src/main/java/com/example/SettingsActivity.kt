@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -72,7 +73,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.Lifecycle
@@ -88,6 +92,7 @@ import com.example.security.PermissionStep
 import com.example.ui.ClearVaultConfirmDialog
 import com.example.ui.PermissionStepRow
 import com.example.ui.PinSetupDialog
+import com.example.ui.SingleLineAutoText
 import com.example.ui.theme.SentinelTheme
 import com.example.ui.theme.resolveIsDarkTheme
 import kotlinx.coroutines.launch
@@ -542,9 +547,12 @@ private fun SettingsPreferenceListScreen(
                     }
                 },
                 title = {
-                    Text(
+                    SingleLineAutoText(
                         text = stringResource(R.string.settings_title),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        minFontSize = 15.sp,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             )
@@ -630,6 +638,7 @@ private fun SettingsPreferenceListScreen(
                 } else {
                     stringResource(R.string.settings_nomedia_inactive_sub)
                 },
+                singleLineSubtitle = false,
                 onClick = null,
                 testTag = "pref_nomedia_row"
             )
@@ -649,6 +658,7 @@ private fun SettingsPreferenceListScreen(
                 } else {
                     stringResource(R.string.settings_permissions_missing_sub, permissions.missingCount)
                 },
+                singleLineSubtitle = false,
                 onClick = onPermissionsClick,
                 testTag = "pref_permissions_row"
             )
@@ -671,11 +681,14 @@ private fun SettingsPreferenceListScreen(
 
 @Composable
 private fun PreferenceSectionHeader(title: String) {
-    Text(
+    SingleLineAutoText(
         text = title,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+        minFontSize = 10.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 4.dp)
     )
 }
 
@@ -688,6 +701,7 @@ private fun PreferenceRow(
     testTag: String,
     isDestructive: Boolean = false,
     enabled: Boolean = true,
+    singleLineSubtitle: Boolean = true,
 ) {
     val iconTint = when {
         isDestructive && enabled -> MaterialTheme.colorScheme.error
@@ -714,13 +728,13 @@ private fun PreferenceRow(
                 Modifier
             }
         )
-        .padding(horizontal = 20.dp, vertical = 14.dp)
+        .padding(horizontal = 18.dp, vertical = 14.dp)
         .testTag(testTag)
 
     Row(
         modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(20.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Icon(
             imageVector = icon,
@@ -733,16 +747,29 @@ private fun PreferenceRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(
+            SingleLineAutoText(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                color = titleColor
+                color = titleColor,
+                minFontSize = 12.sp,
+                modifier = Modifier.fillMaxWidth()
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = subtitleColor
-            )
+            if (singleLineSubtitle) {
+                SingleLineAutoText(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = subtitleColor,
+                    minFontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = subtitleColor,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
@@ -760,10 +787,10 @@ private fun PreferenceSwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 18.dp, vertical = 12.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(20.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Icon(
             imageVector = icon,
@@ -776,15 +803,18 @@ private fun PreferenceSwitchRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(
+            SingleLineAutoText(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                minFontSize = 12.sp,
+                modifier = Modifier.fillMaxWidth()
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -811,9 +841,11 @@ private fun <T> SingleChoicePreferenceDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
-            Text(
+            SingleLineAutoText(
                 text = title,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                minFontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         text = {
@@ -832,11 +864,13 @@ private fun <T> SingleChoicePreferenceDialog(
                             selected = isSelected,
                             onClick = { onSelect(value) }
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
+                        Spacer(modifier = Modifier.width(10.dp))
+                        SingleLineAutoText(
                             text = label,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            minFontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
@@ -848,7 +882,12 @@ private fun <T> SingleChoicePreferenceDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("dialog_cancel_button")
             ) {
-                Text(text = stringResource(R.string.action_cancel))
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     )
@@ -866,9 +905,11 @@ private fun PermissionsStatusDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
-            Text(
+            SingleLineAutoText(
                 text = stringResource(R.string.dialog_permissions_status_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                minFontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         text = {
@@ -916,16 +957,24 @@ private fun PermissionsStatusDialog(
                 if (!permissions.allGranted) {
                     Button(
                         onClick = onGrantMissingClick,
+                        contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
-                        Text(text = stringResource(R.string.btn_recheck_permissions))
+                        SingleLineAutoText(
+                            text = stringResource(R.string.btn_recheck_permissions),
+                            style = MaterialTheme.typography.labelLarge,
+                            minFontSize = 10.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 
                 OutlinedButton(
                     onClick = onOpenOemSettingsClick,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -935,12 +984,18 @@ private fun PermissionsStatusDialog(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.oem_battery_btn))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    SingleLineAutoText(
+                        text = stringResource(R.string.oem_battery_btn),
+                        style = MaterialTheme.typography.labelLarge,
+                        minFontSize = 10.sp,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
                 }
 
                 OutlinedButton(
                     onClick = onTestCaptureClick,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -950,15 +1005,25 @@ private fun PermissionsStatusDialog(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.btn_test_capture_troubleshoot))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    SingleLineAutoText(
+                        text = stringResource(R.string.btn_test_capture_troubleshoot),
+                        style = MaterialTheme.typography.labelLarge,
+                        minFontSize = 10.sp,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_close))
+                Text(
+                    text = stringResource(R.string.action_close),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     )

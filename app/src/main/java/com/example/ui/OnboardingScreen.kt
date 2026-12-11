@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -58,7 +59,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.security.PermissionStep
 import com.example.ui.theme.CautionAmber
@@ -184,25 +188,32 @@ private fun OnboardingHeroBanner() {
                         Text(
                             text = stringResource(R.string.onboarding_badge),
                             style = MaterialTheme.typography.labelSmall,
-                            color = SignalEmerald
+                            color = SignalEmerald,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
 
             Column(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Text(
                     text = stringResource(R.string.onboarding_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -295,13 +306,13 @@ fun PermissionStepRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(42.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(badgeBg),
             contentAlignment = Alignment.Center
@@ -310,7 +321,7 @@ fun PermissionStepRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = accentColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(21.dp)
             )
         }
 
@@ -320,23 +331,29 @@ fun PermissionStepRow(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = stepNumber,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false
                 )
-                Text(
+                SingleLineAutoText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    minFontSize = 11.sp,
+                    modifier = Modifier.weight(1f)
                 )
             }
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -352,8 +369,14 @@ fun PermissionStepRow(
             )
             Text(
                 text = statusText,
-                style = MaterialTheme.typography.labelSmall,
-                color = accentColor
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    letterSpacing = 0.2.sp
+                ),
+                color = accentColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -376,7 +399,8 @@ fun XiaomiAutostartCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Box(
                     modifier = Modifier
@@ -392,29 +416,36 @@ fun XiaomiAutostartCard(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-                Text(
+                SingleLineAutoText(
                     text = stringResource(R.string.xiaomi_card_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    minFontSize = 12.sp,
+                    modifier = Modifier.weight(1f)
                 )
             }
             Text(
                 text = stringResource(R.string.xiaomi_card_desc),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
             )
             OutlinedButton(
                 onClick = onOpenAutostartClick,
                 border = BorderStroke(1.dp, CautionAmber.copy(alpha = 0.65f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = CautionAmber),
+                contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("xiaomi_autostart_button")
             ) {
-                Text(
+                SingleLineAutoText(
                     text = stringResource(R.string.xiaomi_card_btn),
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
+                    minFontSize = 11.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -454,6 +485,7 @@ private fun OnboardingActionFooter(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
@@ -464,20 +496,23 @@ private fun OnboardingActionFooter(
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
+                    Spacer(modifier = Modifier.width(8.dp))
+                    SingleLineAutoText(
                         text = if (missingCount in 1..3 && hasAttemptedChain) {
                             stringResource(R.string.btn_continue_setup, missingCount)
                         } else {
                             stringResource(R.string.btn_grant_all_activate)
                         },
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        minFontSize = 10.5.sp,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
 
                 if (hasAttemptedChain && missingCount > 0) {
                     TextButton(
                         onClick = onOpenAppSettingsClick,
+                        contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier
                             .height(48.dp)
                             .testTag("open_app_settings_button")
@@ -488,9 +523,11 @@ private fun OnboardingActionFooter(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(
+                        SingleLineAutoText(
                             text = stringResource(R.string.btn_open_app_settings),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            minFontSize = 11.sp,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                     }
                 }
