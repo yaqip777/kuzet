@@ -59,6 +59,7 @@
     <string name="burst_1_short">1 photo</string>
     <string name="burst_n_short">%1$d photos</string>
     <string name="photo_badge_private">%1$d KB • PRIVATE</string>
+    <string name="photo_attempt_badge">Attempt #%1$d</string>
 
     <!-- Gallery -->
     <string name="gallery_section_title">Captured Photos</string>

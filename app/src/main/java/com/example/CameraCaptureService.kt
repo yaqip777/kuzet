@@ -35,18 +35,29 @@ import kotlin.coroutines.resume
  * Short-lived `camera` ForegroundService that performs headless, silent front-camera capture
  * using CameraX [ImageCapture] bound directly to [LifecycleService]'s [androidx.lifecycle.ServiceLifecycleDispatcher].
  *
- * Supports:
- * - Single photo or Burst Mode (1, 2, or 3 consecutive photos separated by a 1-second interval).
- * - Standard (Fastest) or High Quality capture mode.
- * - App-private storage (`filesDir/intruder_photos/IMG_yyyyMMdd_HHmmss.jpg`) with `.nomedia`.
- * - Atomic concurrency guard and 20-second hardware watchdog to protect battery life.
+ * Queues incoming failed-attempt triggers sequentially rather than dropping rapid consecutive
+ * triggers, so every wrong password entry (from the configured threshold onward) produces its
+ * own distinct saved photo.
  */
 class CameraCaptureService : LifecycleService() {
 
-    private val isCapturing = AtomicBoolean(false)
+    private data class CaptureRequest(
+        val triggerSource: String,
+        val attemptNumber: Int,
+        val burstCount: Int,
+        val quality: CameraQuality,
+    )
+
+    private val queueLock = Any()
+    private val pendingRequests = ArrayDeque<CaptureRequest>()
+    private val isProcessingQueue = AtomicBoolean(false)
+
     private var cameraProvider: ProcessCameraProvider? = null
+    private var boundImageCapture: ImageCapture? = null
+    private var boundQuality: CameraQuality? = null
     private var captureExecutor: ExecutorService? = null
     private var watchdogJob: Job? = null
+    private var latestStartId: Int = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -56,6 +67,7 @@ class CameraCaptureService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        latestStartId = startId
 
         if (!promoteToForeground()) {
             stopSelf(startId)
@@ -69,12 +81,9 @@ class CameraCaptureService : LifecycleService() {
             return START_NOT_STICKY
         }
 
-        if (!isCapturing.compareAndSet(false, true)) {
-            Log.d(TAG, "Capture already in progress; ignoring duplicate trigger.")
-            return START_NOT_STICKY
-        }
-
         val prefs = SentinelPreferences(this)
+        val triggerSource = intent?.getStringExtra(EXTRA_TRIGGER_SOURCE) ?: TRIGGER_FAILED_UNLOCK
+        val attemptNumber = intent?.getIntExtra(EXTRA_ATTEMPT_NUMBER, 0) ?: 0
         val burstCount = intent
             ?.getIntExtra(EXTRA_BURST_COUNT, prefs.burstPhotoCount)
             ?.coerceIn(1, 3)
@@ -83,9 +92,34 @@ class CameraCaptureService : LifecycleService() {
             intent?.getStringExtra(EXTRA_CAMERA_QUALITY) ?: prefs.cameraQuality.id
         )
 
-        IntruderPhotoRepository.setCapturingState(true)
-        startWatchdog()
-        initializeCameraAndCapture(burstCount, quality)
+        val request = CaptureRequest(
+            triggerSource = triggerSource,
+            attemptNumber = attemptNumber,
+            burstCount = burstCount,
+            quality = quality,
+        )
+
+        val shouldStartWorker: Boolean
+        synchronized(queueLock) {
+            if (pendingRequests.size < MAX_QUEUED_REQUESTS) {
+                pendingRequests.addLast(request)
+            } else {
+                Log.w(TAG, "Capture queue saturated ($MAX_QUEUED_REQUESTS); dropping oldest excess.")
+                pendingRequests.removeFirst()
+                pendingRequests.addLast(request)
+            }
+            shouldStartWorker = isProcessingQueue.compareAndSet(false, true)
+        }
+
+        if (shouldStartWorker) {
+            IntruderPhotoRepository.setCapturingState(true)
+            processNextRequestInQueue()
+        } else {
+            Log.d(
+                TAG,
+                "Queued capture request (attempt=#$attemptNumber, queueSize=${synchronized(queueLock) { pendingRequests.size }})."
+            )
+        }
 
         return START_NOT_STICKY
     }
@@ -109,7 +143,30 @@ class CameraCaptureService : LifecycleService() {
         }
     }
 
-    private fun initializeCameraAndCapture(burstCount: Int, quality: CameraQuality) {
+    private fun processNextRequestInQueue() {
+        val nextRequest = synchronized(queueLock) {
+            pendingRequests.removeFirstOrNull()
+        }
+        if (nextRequest == null) {
+            finishAndStopIfQueueEmpty()
+            return
+        }
+
+        startWatchdog()
+        ensureCameraAndExecuteRequest(nextRequest)
+    }
+
+    private fun ensureCameraAndExecuteRequest(request: CaptureRequest) {
+        val existingCapture = boundImageCapture
+        if (cameraProvider != null && existingCapture != null && boundQuality == request.quality) {
+            lifecycleScope.launch {
+                delay(CONSECUTIVE_SETTLE_DELAY_MS)
+                executeBurstSequence(existingCapture, request)
+                processNextRequestInQueue()
+            }
+            return
+        }
+
         val providerFuture = ProcessCameraProvider.getInstance(this)
         providerFuture.addListener(
             {
@@ -121,15 +178,15 @@ class CameraCaptureService : LifecycleService() {
                     if (selector == null) {
                         Log.e(TAG, "No usable camera hardware detected on device.")
                         IntruderPhotoRepository.notifyCaptureError(getString(R.string.msg_camera_unavailable))
-                        finishAndStop()
+                        clearQueueAndStop()
                         return@addListener
                     }
 
-                    val captureMode = when (quality) {
+                    val captureMode = when (request.quality) {
                         CameraQuality.STANDARD -> ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
                         CameraQuality.HIGH -> ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
                     }
-                    val jpegQuality = when (quality) {
+                    val jpegQuality = when (request.quality) {
                         CameraQuality.STANDARD -> 84
                         CameraQuality.HIGH -> 95
                     }
@@ -142,70 +199,78 @@ class CameraCaptureService : LifecycleService() {
 
                     provider.unbindAll()
                     provider.bindToLifecycle(this, selector, imageCapture)
+                    boundImageCapture = imageCapture
+                    boundQuality = request.quality
 
                     lifecycleScope.launch {
                         delay(AE_SETTLE_DELAY_MS)
-                        executeBurstSequence(imageCapture, burstCount)
-                        finishAndStop()
+                        executeBurstSequence(imageCapture, request)
+                        processNextRequestInQueue()
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "CameraX initialization failed (camera may be busy)", e)
                     IntruderPhotoRepository.notifyCaptureError(getString(R.string.msg_camera_busy))
-                    finishAndStop()
+                    clearQueueAndStop()
                 }
             },
             ContextCompat.getMainExecutor(this)
         )
     }
 
-    private suspend fun executeBurstSequence(imageCapture: ImageCapture, burstCount: Int) {
-        for (shotIndex in 1..burstCount) {
-            if (!isCapturing.get()) break
-            val savedName = captureSingleFrame(imageCapture)
+    private suspend fun executeBurstSequence(imageCapture: ImageCapture, request: CaptureRequest) {
+        for (shotIndex in 1..request.burstCount) {
+            if (!isProcessingQueue.get()) break
+            val savedName = captureSingleFrame(imageCapture, request.attemptNumber)
             if (savedName != null) {
                 IntruderPhotoRepository.notifyCaptureSaved(savedName)
             }
-            if (shotIndex < burstCount) {
+            if (shotIndex < request.burstCount) {
                 delay(BURST_INTERVAL_MS)
             }
         }
     }
 
-    private suspend fun captureSingleFrame(imageCapture: ImageCapture): String? =
-        suspendCancellableCoroutine { continuation ->
-            val executor = captureExecutor
-            if (executor == null || executor.isShutdown) {
-                if (continuation.isActive) continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
-
-            val captureTimestamp = System.currentTimeMillis()
-            val outputFile: File = IntruderPhotoRepository.createOutputFile(this, captureTimestamp)
-            val outputOptions = ImageCapture.OutputFileOptions.Builder(outputFile).build()
-
-            imageCapture.takePicture(
-                outputOptions,
-                executor,
-                object : ImageCapture.OnImageSavedCallback {
-                    override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                        Log.i(TAG, "Intruder selfie saved privately: ${outputFile.name}")
-                        SentinelPreferences(applicationContext).recordLastCapture(captureTimestamp)
-                        if (continuation.isActive) continuation.resume(outputFile.name)
-                    }
-
-                    override fun onError(exception: ImageCaptureException) {
-                        Log.e(TAG, "Silent capture failed: ${exception.imageCaptureError}", exception)
-                        if (outputFile.exists() && outputFile.length() == 0L) {
-                            outputFile.delete()
-                        }
-                        IntruderPhotoRepository.notifyCaptureError(
-                            getString(R.string.msg_capture_failed, exception.message ?: "")
-                        )
-                        if (continuation.isActive) continuation.resume(null)
-                    }
-                }
-            )
+    private suspend fun captureSingleFrame(
+        imageCapture: ImageCapture,
+        attemptNumber: Int,
+    ): String? = suspendCancellableCoroutine { continuation ->
+        val executor = captureExecutor
+        if (executor == null || executor.isShutdown) {
+            if (continuation.isActive) continuation.resume(null)
+            return@suspendCancellableCoroutine
         }
+
+        val captureTimestamp = System.currentTimeMillis()
+        val outputFile: File = IntruderPhotoRepository.createOutputFile(
+            context = this,
+            timestampMs = captureTimestamp,
+            attemptNumber = attemptNumber,
+        )
+        val outputOptions = ImageCapture.OutputFileOptions.Builder(outputFile).build()
+
+        imageCapture.takePicture(
+            outputOptions,
+            executor,
+            object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                    Log.i(TAG, "Intruder selfie saved privately: ${outputFile.name}")
+                    SentinelPreferences(applicationContext).recordLastCapture(captureTimestamp)
+                    if (continuation.isActive) continuation.resume(outputFile.name)
+                }
+
+                override fun onError(exception: ImageCaptureException) {
+                    Log.e(TAG, "Silent capture failed: ${exception.imageCaptureError}", exception)
+                    if (outputFile.exists() && outputFile.length() == 0L) {
+                        outputFile.delete()
+                    }
+                    IntruderPhotoRepository.notifyCaptureError(
+                        getString(R.string.msg_capture_failed, exception.message ?: "")
+                    )
+                    if (continuation.isActive) continuation.resume(null)
+                }
+            }
+        )
+    }
 
     private fun resolveCameraSelector(provider: ProcessCameraProvider): CameraSelector? {
         return when {
@@ -223,12 +288,39 @@ class CameraCaptureService : LifecycleService() {
         watchdogJob?.cancel()
         watchdogJob = lifecycleScope.launch {
             delay(CAPTURE_TIMEOUT_MS)
-            if (isCapturing.get()) {
+            if (isProcessingQueue.get()) {
                 Log.w(TAG, "Camera capture timed out after ${CAPTURE_TIMEOUT_MS}ms; releasing hardware.")
                 IntruderPhotoRepository.notifyCaptureError(getString(R.string.msg_capture_timeout))
-                finishAndStop()
+                clearQueueAndStop()
             }
         }
+    }
+
+    private fun finishAndStopIfQueueEmpty() {
+        val shouldStop: Boolean
+        synchronized(queueLock) {
+            if (pendingRequests.isNotEmpty()) {
+                shouldStop = false
+            } else {
+                isProcessingQueue.set(false)
+                shouldStop = true
+            }
+        }
+
+        if (!shouldStop) {
+            processNextRequestInQueue()
+            return
+        }
+
+        finishAndStop()
+    }
+
+    private fun clearQueueAndStop() {
+        synchronized(queueLock) {
+            pendingRequests.clear()
+            isProcessingQueue.set(false)
+        }
+        finishAndStop()
     }
 
     private fun finishAndStop() {
@@ -237,21 +329,27 @@ class CameraCaptureService : LifecycleService() {
 
         runCatching { cameraProvider?.unbindAll() }
         cameraProvider = null
+        boundImageCapture = null
+        boundQuality = null
 
-        isCapturing.set(false)
         IntruderPhotoRepository.setCapturingState(false)
 
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        stopSelf(latestStartId)
     }
 
     override fun onDestroy() {
         watchdogJob?.cancel()
+        synchronized(queueLock) {
+            pendingRequests.clear()
+            isProcessingQueue.set(false)
+        }
         runCatching { cameraProvider?.unbindAll() }
         cameraProvider = null
+        boundImageCapture = null
+        boundQuality = null
         captureExecutor?.shutdown()
         captureExecutor = null
-        isCapturing.set(false)
         IntruderPhotoRepository.setCapturingState(false)
         super.onDestroy()
     }
@@ -290,12 +388,15 @@ class CameraCaptureService : LifecycleService() {
         private const val CHANNEL_ID = "sentinel_silent_capture_channel"
         private const val NOTIFICATION_ID = 4109
         private const val AE_SETTLE_DELAY_MS = 250L
+        private const val CONSECUTIVE_SETTLE_DELAY_MS = 120L
         private const val BURST_INTERVAL_MS = 1_000L
         private const val CAPTURE_TIMEOUT_MS = 20_000L
+        private const val MAX_QUEUED_REQUESTS = 20
 
         const val EXTRA_TRIGGER_SOURCE = "extra_trigger_source"
         const val EXTRA_BURST_COUNT = "extra_burst_count"
         const val EXTRA_CAMERA_QUALITY = "extra_camera_quality"
+        const val EXTRA_ATTEMPT_NUMBER = "extra_attempt_number"
         const val TRIGGER_FAILED_UNLOCK = "failed_unlock"
         const val TRIGGER_MANUAL_TEST = "manual_test"
 
@@ -304,11 +405,13 @@ class CameraCaptureService : LifecycleService() {
             triggerSource: String,
             burstCount: Int = 1,
             quality: CameraQuality = CameraQuality.STANDARD,
+            attemptNumber: Int = 0,
         ): Intent =
             Intent(context.applicationContext, CameraCaptureService::class.java).apply {
                 putExtra(EXTRA_TRIGGER_SOURCE, triggerSource)
                 putExtra(EXTRA_BURST_COUNT, burstCount.coerceIn(1, 3))
                 putExtra(EXTRA_CAMERA_QUALITY, quality.id)
+                putExtra(EXTRA_ATTEMPT_NUMBER, attemptNumber)
             }
     }
 }

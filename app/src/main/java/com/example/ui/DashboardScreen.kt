@@ -555,6 +555,30 @@ private fun IntruderPhotoCard(
                     )
             )
 
+            // Attempt badge (e.g., "Attempt #1") on top-left when triggered by failed unlock
+            photo.attemptNumber?.let { attempt ->
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = ObsidianVoid.copy(alpha = 0.78f),
+                    border = BorderStroke(1.dp, SignalEmerald.copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 8.dp, top = 10.dp, end = 52.dp)
+                ) {
+                    SingleLineAutoText(
+                        text = stringResource(R.string.photo_attempt_badge, attempt),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.sp,
+                            letterSpacing = 0.2.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = SignalEmerald,
+                        minFontSize = 8.5.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
             // Quick Delete Icon Button (48dp touch target)
             IconButton(
                 onClick = onDeleteClick,
@@ -595,8 +619,13 @@ private fun IntruderPhotoCard(
                     minFontSize = 9.sp,
                     modifier = Modifier.fillMaxWidth()
                 )
+                val badgeText = if (photo.attemptNumber != null) {
+                    "${stringResource(R.string.photo_attempt_badge, photo.attemptNumber)} • ${photo.fileSizeKb} KB"
+                } else {
+                    stringResource(R.string.photo_badge_private, photo.fileSizeKb)
+                }
                 SingleLineAutoText(
-                    text = stringResource(R.string.photo_badge_private, photo.fileSizeKb),
+                    text = badgeText,
                     style = MaterialTheme.typography.labelSmall,
                     color = SignalEmerald,
                     minFontSize = 9.sp,

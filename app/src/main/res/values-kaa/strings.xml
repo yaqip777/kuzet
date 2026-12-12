@@ -59,6 +59,7 @@
     <string name="burst_1_short">1 súwret</string>
     <string name="burst_n_short">%1$d súwret</string>
     <string name="photo_badge_private">%1$d KB • JASIRIN</string>
+    <string name="photo_attempt_badge">Háreket #%1$d</string>
 
     <!-- Gallery -->
     <string name="gallery_section_title">Alınǵan súwretler</string>

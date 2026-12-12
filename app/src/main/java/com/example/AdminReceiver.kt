@@ -78,9 +78,13 @@ class AdminReceiver : DeviceAdminReceiver() {
             return
         }
 
-        // Check configured failed-attempts threshold (1, 2, or 3) + rapid-trigger debounce
-        if (!prefs.recordFailedAttemptAndShouldCapture()) {
-            Log.d(TAG, "Failed password logged; threshold not met yet or debounced.")
+        // Trigger capture once threshold is reached AND on every subsequent failed attempt
+        val attemptNumber = prefs.recordFailedAttemptAndGetCaptureAttempt()
+        if (attemptNumber == null) {
+            Log.d(
+                TAG,
+                "Failed password #${prefs.consecutiveFailedAttempts} logged; threshold (${prefs.failedAttemptThreshold}) not met yet."
+            )
             return
         }
 
@@ -89,11 +93,15 @@ class AdminReceiver : DeviceAdminReceiver() {
             triggerSource = CameraCaptureService.TRIGGER_FAILED_UNLOCK,
             burstCount = prefs.burstPhotoCount,
             quality = prefs.cameraQuality,
+            attemptNumber = attemptNumber,
         )
 
         try {
             ContextCompat.startForegroundService(appContext, serviceIntent)
-            Log.i(TAG, "Triggered CameraCaptureService (burst=${prefs.burstPhotoCount}).")
+            Log.i(
+                TAG,
+                "Triggered CameraCaptureService for Attempt #$attemptNumber (burst=${prefs.burstPhotoCount})."
+            )
         } catch (e: IllegalStateException) {
             Log.e(TAG, "Unable to start CameraCaptureService from background", e)
         } catch (e: SecurityException) {

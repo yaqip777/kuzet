@@ -7,6 +7,8 @@ import com.example.data.SentinelPreferences
 import com.example.data.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,12 +42,13 @@ class ExampleRobolectricTest {
 
         prefs.setFailedAttemptThreshold(3)
         val t0 = 1_700_000_000_000L
-        assertFalse(prefs.recordFailedAttemptAndShouldCapture(t0))
-        assertFalse(prefs.recordFailedAttemptAndShouldCapture(t0 + 5_000L))
-        assertTrue(prefs.recordFailedAttemptAndShouldCapture(t0 + 10_000L))
+        assertNull(prefs.recordFailedAttemptAndGetCaptureAttempt(t0))
+        assertNull(prefs.recordFailedAttemptAndGetCaptureAttempt(t0 + 500L))
+        assertEquals(3, prefs.recordFailedAttemptAndGetCaptureAttempt(t0 + 1_000L))
+        assertEquals(4, prefs.recordFailedAttemptAndGetCaptureAttempt(t0 + 1_500L))
 
         prefs.resetFailedAttempts()
-        assertFalse(prefs.recordFailedAttemptAndShouldCapture(t0 + 15_000L))
+        assertNull(prefs.recordFailedAttemptAndGetCaptureAttempt(t0 + 2_000L))
     }
 
     @Test
@@ -63,10 +66,14 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `vault directory creates nomedia and IMG filename`() {
+    fun `vault directory creates nomedia and unique millisecond intruder filenames`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertTrue(IntruderPhotoRepository.isNomediaPresent(context))
-        val file = IntruderPhotoRepository.createOutputFile(context)
-        assertTrue(file.name.matches(Regex("""IMG_\d{8}_\d{6}(_\d+)?\.jpg""")))
+        val ts = 1_765_465_979_123L
+        val file1 = IntruderPhotoRepository.createOutputFile(context, ts, attemptNumber = 1)
+        val file2 = IntruderPhotoRepository.createOutputFile(context, ts, attemptNumber = 2)
+        assertTrue(file1.name.matches(Regex("""intruder_\d+_attempt1(_[a-zA-Z0-9]+)?\.jpg""")))
+        assertTrue(file2.name.matches(Regex("""intruder_\d+_attempt2(_[a-zA-Z0-9]+)?\.jpg""")))
+        assertNotEquals(file1.name, file2.name)
     }
 }

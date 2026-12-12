@@ -148,53 +148,44 @@ class SentinelPreferences(context: Context) {
         _lastCaptureTimestampFlow.value = timestampMs
     }
 
+    val consecutiveFailedAttempts: Int
+        get() = prefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
+
     /**
-     * Increments consecutive failed password attempts and evaluates both the configured
-     * [failedAttemptThreshold] and rapid-burst debouncing.
+     * Increments consecutive failed password attempts and evaluates the configured
+     * [failedAttemptThreshold].
      *
-     * Returns `true` when [CameraCaptureService] should be launched.
+     * Once [failedAttemptThreshold] is reached (e.g., 1st, 2nd, or 3rd), returns the current
+     * attempt number on **that attempt and every subsequent failed attempt** until
+     * [resetFailedAttempts] is called on unlock. Rapid consecutive triggers are never dropped.
+     *
+     * Returns `null` when the attempt count is still below [failedAttemptThreshold].
      */
     @Synchronized
-    fun recordFailedAttemptAndShouldCapture(nowMs: Long = System.currentTimeMillis()): Boolean {
+    fun recordFailedAttemptAndGetCaptureAttempt(nowMs: Long = System.currentTimeMillis()): Int? {
         val lastAttemptTs = prefs.getLong(KEY_LAST_FAILED_ATTEMPT_TS, 0L)
-        val previousCount = if (nowMs - lastAttemptTs > ATTEMPT_WINDOW_RESET_MS) {
-            0
-        } else {
-            prefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
-        }
-        val currentCount = previousCount + 1
+        val storedPreviousCount = prefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
+        val (currentCount, shouldCapture) = evaluateFailedAttempt(
+            previousCount = storedPreviousCount,
+            lastAttemptTs = lastAttemptTs,
+            threshold = failedAttemptThreshold,
+            nowMs = nowMs,
+        )
+
         prefs.edit()
             .putInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, currentCount)
             .putLong(KEY_LAST_FAILED_ATTEMPT_TS, nowMs)
-            .apply()
+            .commit()
 
-        if (currentCount < failedAttemptThreshold) {
-            return false
-        }
-
-        val lastTrigger = prefs.getLong(KEY_LAST_TRIGGER_TS, 0L)
-        if (nowMs - lastTrigger < CAPTURE_DEBOUNCE_MS) {
-            return false
-        }
-        prefs.edit().putLong(KEY_LAST_TRIGGER_TS, nowMs).apply()
-        return true
+        return if (shouldCapture) currentCount else null
     }
 
     @Synchronized
     fun resetFailedAttempts() {
         prefs.edit()
             .putInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
-            .apply()
-    }
-
-    @Synchronized
-    fun shouldAllowCaptureTrigger(nowMs: Long = System.currentTimeMillis()): Boolean {
-        val lastTrigger = prefs.getLong(KEY_LAST_TRIGGER_TS, 0L)
-        if (nowMs - lastTrigger < CAPTURE_DEBOUNCE_MS) {
-            return false
-        }
-        prefs.edit().putLong(KEY_LAST_TRIGGER_TS, nowMs).apply()
-        return true
+            .putLong(KEY_LAST_FAILED_ATTEMPT_TS, 0L)
+            .commit()
     }
 
     fun syncFlowsFromDisk() {
@@ -218,7 +209,6 @@ class SentinelPreferences(context: Context) {
         private const val PREFS_NAME = "sentinel_vault_prefs"
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         private const val KEY_PROTECTION_ENABLED = "protection_enabled"
-        private const val KEY_LAST_TRIGGER_TS = "last_trigger_ts"
         private const val KEY_LAST_CAPTURE_TS = "last_capture_ts"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_FAILED_ATTEMPT_THRESHOLD = "failed_attempt_threshold"
@@ -230,11 +220,31 @@ class SentinelPreferences(context: Context) {
         private const val KEY_APP_LOCK_SALT = "app_lock_salt"
         private const val KEY_APP_LOCK_HASH = "app_lock_hash"
 
-        /** Minimum cooldown between consecutive background captures (4 seconds). */
-        const val CAPTURE_DEBOUNCE_MS = 4_000L
-
         /** Reset attempt counter if > 15 minutes pass without unlock/failure. */
-        private const val ATTEMPT_WINDOW_RESET_MS = 15 * 60_000L
+        const val ATTEMPT_WINDOW_RESET_MS = 15 * 60_000L
+
+        /**
+         * Pure evaluation for consecutive failed unlock attempts:
+         * - Resets count to 1 if [ATTEMPT_WINDOW_RESET_MS] elapsed since [lastAttemptTs].
+         * - Otherwise increments [previousCount] by 1.
+         * - Triggers capture (`shouldCapture = true`) on the attempt matching [threshold] AND
+         *   on every subsequent failed attempt (`currentCount >= threshold`).
+         */
+        fun evaluateFailedAttempt(
+            previousCount: Int,
+            lastAttemptTs: Long,
+            threshold: Int,
+            nowMs: Long,
+        ): Pair<Int, Boolean> {
+            val effectivePrevious = if (lastAttemptTs <= 0L || nowMs - lastAttemptTs > ATTEMPT_WINDOW_RESET_MS) {
+                0
+            } else {
+                previousCount.coerceAtLeast(0)
+            }
+            val currentCount = effectivePrevious + 1
+            val effectiveThreshold = threshold.coerceIn(1, 3)
+            return currentCount to (currentCount >= effectiveThreshold)
+        }
 
         @Volatile
         var isSessionUnlocked: Boolean = false

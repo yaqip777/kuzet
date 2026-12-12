@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +50,7 @@ import com.example.data.IntruderPhoto
 import com.example.ui.theme.AlertCrimson
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.SignalEmerald
+import com.example.ui.theme.SignalEmeraldContainer
 
 /**
  * Full-screen intruder selfie preview dialog with Share and Delete actions.
@@ -144,13 +147,40 @@ fun IntruderPhotoViewerDialog(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        SingleLineAutoText(
-                            text = photo.formattedDateTime,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            minFontSize = 13.sp,
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
-                        )
+                        ) {
+                            SingleLineAutoText(
+                                text = photo.formattedDateTime,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                minFontSize = 13.sp,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            )
+                            photo.attemptNumber?.let { attempt ->
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = SignalEmeraldContainer,
+                                    border = BorderStroke(1.dp, SignalEmerald.copy(alpha = 0.45f))
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.photo_attempt_badge, attempt),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        color = SignalEmerald,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                        }
                         Row(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,

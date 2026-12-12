@@ -15,6 +15,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 /**
  * Represents a single intruder selfie captured into app-private storage.
@@ -26,23 +27,34 @@ data class IntruderPhoto(
     val formattedDateTime: String,
     val formattedTimeShort: String,
     val fileSizeKb: Long,
+    val attemptNumber: Int? = null,
+)
+
+internal data class ParsedPhotoMeta(
+    val timestampMillis: Long,
+    val attemptNumber: Int?,
 )
 
 /**
- * Manages app-private JPEG storage (`filesDir/intruder_photos/IMG_yyyyMMdd_HHmmss.jpg`)
- * with an automatic `.nomedia` marker file so captures remain hidden from public gallery apps.
+ * Manages app-private JPEG storage (`filesDir/intruder_photos/intruder_<millis>_attempt<N>.jpg`)
+ * with an automatic `.nomedia` marker file so captures remain hidden from public gallery apps
+ * and rapid consecutive attempts never overwrite one another.
  */
 object IntruderPhotoRepository {
 
     private const val VAULT_DIR_NAME = "intruder_photos"
     private const val NOMEDIA_FILE_NAME = ".nomedia"
-    private const val FILE_PREFIX = "IMG_"
+    private const val FILE_PREFIX = "intruder_"
+    private const val LEGACY_FILE_PREFIX = "IMG_"
     private const val FILE_EXT = ".jpg"
 
-    private val _captureCompletedEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    private val fileGenLock = Any()
+    private var lastIssuedTimestampMs: Long = -1L
+
+    private val _captureCompletedEvents = MutableSharedFlow<String>(extraBufferCapacity = 16)
     val captureCompletedEvents: SharedFlow<String> = _captureCompletedEvents.asSharedFlow()
 
-    private val _captureErrorEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    private val _captureErrorEvents = MutableSharedFlow<String>(extraBufferCapacity = 16)
     val captureErrorEvents: SharedFlow<String> = _captureErrorEvents.asSharedFlow()
 
     private val _isCapturingFlow = MutableStateFlow(false)
@@ -82,19 +94,50 @@ object IntruderPhotoRepository {
     }
 
     /**
-     * Creates a unique timestamped output file formatted as `IMG_yyyyMMdd_HHmmss.jpg`.
+     * Creates a strictly unique output file using millisecond precision and the triggering
+     * attempt index (e.g., `intruder_1765465979123_attempt2.jpg` or with a UUID suffix if
+     * issued within the same millisecond or colliding with an existing file).
      */
-    fun createOutputFile(context: Context, timestampMs: Long = System.currentTimeMillis()): File {
+    fun createOutputFile(
+        context: Context,
+        timestampMs: Long = System.currentTimeMillis(),
+        attemptNumber: Int = 0,
+    ): File {
         val dir = getVaultDirectory(context)
-        val formatter = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
-        val baseName = "$FILE_PREFIX${formatter.format(Date(timestampMs))}"
-        var candidate = File(dir, "$baseName$FILE_EXT")
-        var counter = 1
-        while (candidate.exists()) {
-            candidate = File(dir, "${baseName}_$counter$FILE_EXT")
-            counter++
+        synchronized(fileGenLock) {
+            val needsUuidSuffix = timestampMs == lastIssuedTimestampMs
+            lastIssuedTimestampMs = timestampMs
+
+            var candidate = File(
+                dir,
+                buildUniqueFileName(
+                    timestampMs = timestampMs,
+                    attemptNumber = attemptNumber,
+                    uniqueSuffix = if (needsUuidSuffix) shortUuid() else null,
+                )
+            )
+            while (candidate.exists()) {
+                candidate = File(
+                    dir,
+                    buildUniqueFileName(
+                        timestampMs = timestampMs,
+                        attemptNumber = attemptNumber,
+                        uniqueSuffix = shortUuid(),
+                    )
+                )
+            }
+            return candidate
         }
-        return candidate
+    }
+
+    internal fun buildUniqueFileName(
+        timestampMs: Long,
+        attemptNumber: Int,
+        uniqueSuffix: String? = null,
+    ): String {
+        val attemptToken = if (attemptNumber > 0) "attempt$attemptNumber" else "test"
+        val suffixToken = if (!uniqueSuffix.isNullOrBlank()) "_$uniqueSuffix" else ""
+        return "$FILE_PREFIX${timestampMs}_${attemptToken}${suffixToken}$FILE_EXT"
     }
 
     fun getShareUri(context: Context, photo: IntruderPhoto): Uri =
@@ -105,7 +148,8 @@ object IntruderPhotoRepository {
         )
 
     /**
-     * Loads all valid intruder selfies sorted newest-first, formatted as `dd.MM.yyyy • HH:mm:ss`.
+     * Loads all valid intruder selfies sorted newest-first, formatted as `dd.MM.yyyy • HH:mm:ss`
+     * with optional failed-attempt metadata (`attemptNumber`).
      */
     suspend fun loadPhotos(context: Context): List<IntruderPhoto> = withContext(Dispatchers.IO) {
         val dir = getVaultDirectory(context)
@@ -118,21 +162,26 @@ object IntruderPhotoRepository {
 
         val exactFormat = SimpleDateFormat("dd.MM.yyyy • HH:mm:ss", Locale.getDefault())
         val shortFormat = SimpleDateFormat("dd.MM • HH:mm", Locale.getDefault())
-        val fileNameFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+        val legacyFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
 
         files.map { file ->
-            val parsedTs = parseTimestampFromFileName(file.name, fileNameFormat)
-                ?: file.lastModified()
-            val date = Date(parsedTs)
+            val parsedMeta = parsePhotoMetadataFromFileName(file.name, legacyFormat)
+            val resolvedTs = parsedMeta?.timestampMillis ?: file.lastModified()
+            val date = Date(resolvedTs)
             IntruderPhoto(
                 file = file,
                 fileName = file.name,
-                timestampMillis = parsedTs,
+                timestampMillis = resolvedTs,
                 formattedDateTime = exactFormat.format(date),
                 formattedTimeShort = shortFormat.format(date),
                 fileSizeKb = (file.length() / 1024L).coerceAtLeast(1L),
+                attemptNumber = parsedMeta?.attemptNumber,
             )
-        }.sortedByDescending { it.timestampMillis }
+        }.sortedWith(
+            compareByDescending<IntruderPhoto> { it.timestampMillis }
+                .thenByDescending { it.attemptNumber ?: 0 }
+                .thenByDescending { it.fileName }
+        )
     }
 
     suspend fun deletePhoto(photo: IntruderPhoto): Boolean = withContext(Dispatchers.IO) {
@@ -154,12 +203,34 @@ object IntruderPhotoRepository {
         deleted
     }
 
-    private fun parseTimestampFromFileName(fileName: String, format: SimpleDateFormat): Long? {
-        if (!fileName.startsWith(FILE_PREFIX)) return null
-        val core = fileName.removePrefix(FILE_PREFIX).substringBefore(".")
-        val parts = core.split("_")
-        if (parts.size < 2) return null
-        val dateTimeToken = "${parts[0]}_${parts[1]}"
-        return runCatching { format.parse(dateTimeToken)?.time }.getOrNull()
+    internal fun parsePhotoMetadataFromFileName(
+        fileName: String,
+        legacyFormat: SimpleDateFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US),
+    ): ParsedPhotoMeta? {
+        if (fileName.startsWith(FILE_PREFIX)) {
+            val core = fileName.removePrefix(FILE_PREFIX).substringBeforeLast(".")
+            val parts = core.split("_")
+            val ts = parts.getOrNull(0)?.toLongOrNull() ?: return null
+            val attemptToken = parts.getOrNull(1)
+            val attempt = if (attemptToken != null && attemptToken.startsWith("attempt")) {
+                attemptToken.removePrefix("attempt").toIntOrNull()
+            } else {
+                null
+            }
+            return ParsedPhotoMeta(timestampMillis = ts, attemptNumber = attempt)
+        }
+
+        if (fileName.startsWith(LEGACY_FILE_PREFIX)) {
+            val core = fileName.removePrefix(LEGACY_FILE_PREFIX).substringBeforeLast(".")
+            val parts = core.split("_")
+            if (parts.size < 2) return null
+            val dateTimeToken = "${parts[0]}_${parts[1]}"
+            val ts = runCatching { legacyFormat.parse(dateTimeToken)?.time }.getOrNull() ?: return null
+            return ParsedPhotoMeta(timestampMillis = ts, attemptNumber = null)
+        }
+
+        return null
     }
+
+    private fun shortUuid(): String = UUID.randomUUID().toString().replace("-", "").take(6)
 }
