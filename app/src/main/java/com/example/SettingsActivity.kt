@@ -289,11 +289,11 @@ class SettingsActivity : AppCompatActivity() {
 
                     ActiveSettingsDialog.LANGUAGE -> {
                         val options = listOf(
-                            "en" to stringResource(R.string.lang_english),
-                            "uz" to stringResource(R.string.lang_uzbek),
-                            "kaa" to stringResource(R.string.lang_karakalpak),
-                            "kk" to stringResource(R.string.lang_kazakh),
-                            "ru" to stringResource(R.string.lang_russian),
+                            "en" to stringResource(R.string.lang_english).ifBlank { "English" },
+                            "uz" to stringResource(R.string.lang_uzbek).ifBlank { "Uzbek" },
+                            "kaa" to stringResource(R.string.lang_karakalpak).ifBlank { "Karakalpak" },
+                            "kk" to stringResource(R.string.lang_kazakh).ifBlank { "Kazak" },
+                            "ru" to stringResource(R.string.lang_russian).ifBlank { "Русский" },
                         )
                         SingleChoicePreferenceDialog(
                             title = stringResource(R.string.settings_language_label),
@@ -849,15 +849,20 @@ private fun <T> SingleChoicePreferenceDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 options.forEach { (value, label) ->
+                    val safeLabel = label.ifBlank { value.toString() }
                     val isSelected = value == selectedValue
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelect(value) }
                             .padding(vertical = 10.dp, horizontal = 4.dp)
-                            .testTag("radio_option_$label"),
+                            .testTag("radio_option_$safeLabel"),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
@@ -866,10 +871,11 @@ private fun <T> SingleChoicePreferenceDialog(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         SingleLineAutoText(
-                            text = label,
+                            text = safeLabel,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             minFontSize = 12.sp,
+                            fallbackText = value.toString(),
                             modifier = Modifier.weight(1f)
                         )
                     }
