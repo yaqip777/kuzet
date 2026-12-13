@@ -5,7 +5,7 @@
     <!-- Device Admin -->
     <string name="device_admin_label">Kúzetiwshi Qulıp Qorǵawı</string>
     <string name="device_admin_description">Qátelik penen ekran qulpın ashıw háreketlerin baqlap, aldınǵı kamera arqalı jasırın súwretti jeke qoymaǵa saqlaydı.</string>
-    <string name="device_admin_explanation">Kúzetiwshi qurılma administratorı ruxsatınan tek qáte parol kiritiw háreketlerin anıqlaw hám jasırın súwret alıw ushın paydalanadı.</string>
+    <string name="device_admin_explanation">Kúzetiwshi qurılma administratorı ruxsatınan tek qáte PIN, parol hám grafik gilt háreketlerin anıqlaw (Android barmaq izi yamasa júz qátelerin jiberbeydi) hám jasırın súwret alıw ushın paydalanadı.</string>
 
     <!-- Foreground Service Notification -->
     <string name="capture_channel_name">Qáwipsizlik Súwretke Alıwı</string>
@@ -16,9 +16,9 @@
     <!-- Onboarding / One-Time Permission Chain -->
     <string name="onboarding_badge">BIR MÁRTELIK SAZLAW</string>
     <string name="onboarding_title">Qurılma Qorǵawın Qosıń</string>
-    <string name="onboarding_subtitle">Tórt tiykarǵı Android ruxsatın bir márte beriń. Kimdir qulıp ekranında qáte parol kirgizse, Kúzetiwshi aldınǵı kameradan jasırın súwret aladı.</string>
+    <string name="onboarding_subtitle">Bes tiykarǵı Android ruxsatın bir márte beriń. Kimdir qulıp ekranında qáte PIN, naqısh yamasa parol kirgizse, Kúzetiwshi aldınǵı kameradan jasırın súwret aladı.</string>
     <string name="btn_grant_all_activate">Barlıq Ruxsatlardı Beriw hám Qosıw</string>
-    <string name="btn_continue_setup">Sazlawdı dawam etiw (%1$d / 4 qaldı)</string>
+    <string name="btn_continue_setup">Sazlawdı dawam etiw (%1$d / 5 qaldı)</string>
     <string name="btn_open_app_settings">Qosımsha Sazlawların Ashıw</string>
 
     <string name="perm_camera_title">Aldınǵı Kamera Ruxsatı</string>
@@ -26,7 +26,9 @@
     <string name="perm_notifications_title">Qáwipsizlik Bildiriwleri</string>
     <string name="perm_notifications_desc">Android 13+ ta qısqa kamera xızmeti ushın zárúr.</string>
     <string name="perm_device_admin_title">Qulıp Ekranı Baqlawı</string>
-    <string name="perm_device_admin_desc">Device Admin arqalı qáte PIN, naqısh yamasa parol háreketlerin anıqlaydı.</string>
+    <string name="perm_device_admin_desc">Device Admin arqalı qáte PIN, naqısh yamasa parol háreketlerin anıqlaydı (barmaq izi hám júz qátelerin jiberbeydi).</string>
+    <string name="perm_overlay_title">Basqa Qosımshalar Ústinen Kórsetiw</string>
+    <string name="perm_overlay_desc">Android 14–16 da ekran qulıplanǵan waqıtta fonda jasırın kamera islewi ushın zárúr.</string>
     <string name="perm_battery_title">Sheklewsiz Batareya</string>
     <string name="perm_battery_desc">Android Doze fon rejiminde súwretke alıwdı bloklawınıń aldın aladı.</string>
     <string name="perm_status_granted">TAYAR</string>
@@ -112,7 +114,7 @@
 
     <!-- Storage & System Rows -->
     <string name="settings_permissions_autostart_title">Ruxsatlar hám Autostart Tekseriwi</string>
-    <string name="settings_permissions_healthy_sub">Barlıq 4 ruxsat belsendi • Tekseriw ushın basıń</string>
+    <string name="settings_permissions_healthy_sub">Barlıq 5 ruxsat belsendi • Tekseriw ushın basıń</string>
     <string name="settings_permissions_missing_sub">%1$d ruxsat jetispeydi • Sazlaw ushın basıń</string>
     <string name="settings_clear_all_title">Barlıq Súwretlerdi Óshiriw</string>
     <string name="settings_clear_all_sub_count">Jasırın qoymada %1$d súwret bar</string>
@@ -158,8 +160,9 @@
     <string name="msg_capture_started">Aldınǵı kameradan tınısh sınaq súwreti alınbaqta…</string>
     <string name="msg_capture_missing_camera">Sınaq ushın kamera ruxsatı kerek.</string>
     <string name="msg_captured_silently">Jasırın saqlandı: %1$s</string>
-    <string name="msg_grant_camera_admin_first">Qorǵawdı qosıw ushın dáslep Kamera hám Device Admin ruxsatların beriń.</string>
+    <string name="msg_grant_camera_admin_first">Qorǵawdı qosıw ushın dáslep Kamera, Ústinen kórsetiw hám Device Admin ruxsatların beriń.</string>
     <string name="msg_capture_service_error">Kamera xızmetin iske túsirip bolmadı: %1$s</string>
+    <string name="msg_capture_overlay_required">Android fon kamerasın blokladı. Sazlawlarda \'Basqa qosımshalar ústinen kórsetiw\' ruxsatın beriń.</string>
     <string name="msg_camera_unavailable">Kamera qurılması tabılmadı.</string>
     <string name="msg_camera_busy">Kamera bánt yamasa jetkiliksiz.</string>
     <string name="msg_capture_failed">Súwret alıwda qátelik: %1$s</string>

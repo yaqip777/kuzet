@@ -5,7 +5,7 @@
     <!-- Device Admin -->
     <string name="device_admin_label">Sentinel Qulf Himoyasi</string>
     <string name="device_admin_description">Noto\'g\'ri qulfdan chiqarish urinishlarini kuzatib, old kamera orqali yashirin rasmni shaxsiy omborga saqlaydi.</string>
-    <string name="device_admin_explanation">Sentinel qurilma ma\'muriyati ruxsatidan faqat noto\'g\'ri parol urinishlarini aniqlash va yashirin rasm olish uchun foydalanadi.</string>
+    <string name="device_admin_explanation">Sentinel qurilma ma\'muriyati ruxsatidan faqat noto\'g\'ri PIN, parol va grafik kalit urinishlarini aniqlash (Android barmoq izi yoki yuz xatolarini yubormaydi) va yashirin rasm olish uchun foydalanadi.</string>
 
     <!-- Foreground Service Notification -->
     <string name="capture_channel_name">Xavfsizlik Tasvirga Olishi</string>
@@ -16,9 +16,9 @@
     <!-- Onboarding / One-Time Permission Chain -->
     <string name="onboarding_badge">BIR MARTALIK SOZLASH</string>
     <string name="onboarding_title">Qurilma Himoyasini Yoqing</string>
-    <string name="onboarding_subtitle">To\'rtta asosiy Android ruxsatini bir marta bering. Kimdir qulf ekranida noto\'g\'ri parol kiritsa, Sentinel old kameradan yashirin rasmga oladi.</string>
+    <string name="onboarding_subtitle">Beshta asosiy Android ruxsatini bir marta bering. Kimdir qulf ekranida noto\'g\'ri PIN, grafik kalit yoki parol kiritsa, Sentinel old kameradan yashirin rasmga oladi.</string>
     <string name="btn_grant_all_activate">Barcha Ruxsatlarni Berish va Faollashtirish</string>
-    <string name="btn_continue_setup">Sozlashni davom ettirish (%1$d / 4 qoldi)</string>
+    <string name="btn_continue_setup">Sozlashni davom ettirish (%1$d / 5 qoldi)</string>
     <string name="btn_open_app_settings">Ilova Sozlamalarini Ochish</string>
 
     <string name="perm_camera_title">Old Kameraga Ruxsat</string>
@@ -26,7 +26,9 @@
     <string name="perm_notifications_title">Xavfsizlik Bildirishnomalari</string>
     <string name="perm_notifications_desc">Android 13+ da qisqa kamera xizmati uchun zarur.</string>
     <string name="perm_device_admin_title">Qulf Ekrani Nazorati</string>
-    <string name="perm_device_admin_desc">Device Admin orqali noto\'g\'ri PIN, naqsh yoki parol urinishlarini aniqlaydi.</string>
+    <string name="perm_device_admin_desc">Device Admin orqali PIN, grafik kalit yoki parol xatolarini aniqlaydi (barmoq izi va yuz xatolarini yubormaydi).</string>
+    <string name="perm_overlay_title">Boshqa Ilovalar Ustidan Ko\'rsatish</string>
+    <string name="perm_overlay_desc">Android 14–16 da ekran qulflangan paytda fonda yashirin kamera ishlashi uchun zarur.</string>
     <string name="perm_battery_title">Cheklovsiz Batareya</string>
     <string name="perm_battery_desc">Android Doze fon rejimida rasm olishni bloklashining oldini oladi.</string>
     <string name="perm_status_granted">TAYYOR</string>
@@ -112,7 +114,7 @@
 
     <!-- Storage & System Rows -->
     <string name="settings_permissions_autostart_title">Ruxsatlar va Autostart Tekshiruvi</string>
-    <string name="settings_permissions_healthy_sub">Barcha 4 ruxsat faol • Tekshirish uchun bosing</string>
+    <string name="settings_permissions_healthy_sub">Barcha 5 ruxsat faol • Tekshirish uchun bosing</string>
     <string name="settings_permissions_missing_sub">%1$d ta ruxsat yetishmayapti • Tiklash uchun bosing</string>
     <string name="settings_clear_all_title">Barcha Rasmlarni O\'chirish</string>
     <string name="settings_clear_all_sub_count">Maxfiy omborda %1$d ta rasm bor</string>
@@ -158,8 +160,9 @@
     <string name="msg_capture_started">Old kameradan jim sinov tasviri olinmoqda…</string>
     <string name="msg_capture_missing_camera">Sinov uchun kamera ruxsati kerak.</string>
     <string name="msg_captured_silently">Yashirin saqlandi: %1$s</string>
-    <string name="msg_grant_camera_admin_first">Himoyani yoqish uchun avval Kamera va Device Admin ruxsatlarini bering.</string>
+    <string name="msg_grant_camera_admin_first">Himoyani yoqish uchun avval Kamera, Ustidan ko\'rsatish va Device Admin ruxsatlarini bering.</string>
     <string name="msg_capture_service_error">Kamera xizmatini ishga tushirib bo\'lmadi: %1$s</string>
+    <string name="msg_capture_overlay_required">Android fon kamerasini blokladi. Sozlamalarda \'Boshqa ilovalar ustidan ko\'rsatish\' ruxsatini bering.</string>
     <string name="msg_camera_unavailable">Kamera qurilmasi topilmadi.</string>
     <string name="msg_camera_busy">Kamera band yoki mavjud emas.</string>
     <string name="msg_capture_failed">Rasm olishda xatolik: %1$s</string>

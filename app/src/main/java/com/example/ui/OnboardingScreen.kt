@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CameraFront
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Security
@@ -268,6 +269,18 @@ private fun PermissionChecklistCard(state: SentinelUiState) {
             )
             PermissionStepRow(
                 stepNumber = "04",
+                icon = Icons.Filled.Layers,
+                title = stringResource(R.string.perm_overlay_title),
+                description = stringResource(R.string.perm_overlay_desc),
+                isGranted = perms.overlayGranted,
+                isActive = state.activeChainStep == PermissionStep.OVERLAY,
+            )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            PermissionStepRow(
+                stepNumber = "05",
                 icon = Icons.Filled.BatteryChargingFull,
                 title = stringResource(R.string.perm_battery_title),
                 description = stringResource(R.string.perm_battery_desc),
@@ -498,7 +511,7 @@ private fun OnboardingActionFooter(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     SingleLineAutoText(
-                        text = if (missingCount in 1..3 && hasAttemptedChain) {
+                        text = if (missingCount in 1..4 && hasAttemptedChain) {
                             stringResource(R.string.btn_continue_setup, missingCount)
                         } else {
                             stringResource(R.string.btn_grant_all_activate)

@@ -219,7 +219,9 @@ private fun MasterProtectionToggleCard(
     onToggleProtection: (Boolean) -> Unit,
     onRestorePermissionsClick: () -> Unit,
 ) {
-    val permissionsHealthy = state.permissions.cameraGranted && state.permissions.deviceAdminActive
+    val permissionsHealthy = state.permissions.cameraGranted &&
+        state.permissions.deviceAdminActive &&
+        (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE || state.permissions.overlayGranted)
     val isArmed = permissionsHealthy && state.isProtectionEnabled
 
     val statusAccent by animateColorAsState(

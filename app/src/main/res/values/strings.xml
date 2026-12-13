@@ -5,7 +5,7 @@
     <!-- Device Admin -->
     <string name="device_admin_label">Sentinel Lock Guard</string>
     <string name="device_admin_description">Monitors failed lock-screen unlock attempts so Sentinel can silently capture a front-camera photo into your private vault.</string>
-    <string name="device_admin_explanation">Sentinel uses Device Administrator access strictly to detect failed unlock attempts and trigger a silent intruder selfie.</string>
+    <string name="device_admin_explanation">Sentinel uses Device Administrator access strictly to detect failed PIN, password, and pattern unlock attempts (Android does not report failed fingerprint or face unlock attempts) and trigger a silent intruder selfie.</string>
 
     <!-- Foreground Service Notification -->
     <string name="capture_channel_name">Security Capture</string>
@@ -16,9 +16,9 @@
     <!-- Onboarding / One-Time Permission Chain -->
     <string name="onboarding_badge">ONE-TIME SETUP</string>
     <string name="onboarding_title">Arm Your Device Sentinel</string>
-    <string name="onboarding_subtitle">Grant four essential Android permissions once. Sentinel will silently capture a front-camera photo whenever someone enters the wrong lock screen password.</string>
+    <string name="onboarding_subtitle">Grant five essential Android permissions once. Sentinel will silently capture a front-camera photo whenever someone enters the wrong lock-screen PIN, pattern, or password.</string>
     <string name="btn_grant_all_activate">Grant All Permissions &amp; Activate</string>
-    <string name="btn_continue_setup">Continue Setup (%1$d of 4 remaining)</string>
+    <string name="btn_continue_setup">Continue Setup (%1$d of 5 remaining)</string>
     <string name="btn_open_app_settings">Open App Settings</string>
 
     <string name="perm_camera_title">Front Camera Access</string>
@@ -26,7 +26,9 @@
     <string name="perm_notifications_title">Security Notifications</string>
     <string name="perm_notifications_desc">Required on Android 13+ for the brief camera foreground service.</string>
     <string name="perm_device_admin_title">Lock-Screen Monitor</string>
-    <string name="perm_device_admin_desc">Detects failed PIN, pattern, or password attempts via Device Admin.</string>
+    <string name="perm_device_admin_desc">Detects failed PIN, pattern, or password attempts via Device Admin (Android does not report failed fingerprint or face unlocks).</string>
+    <string name="perm_overlay_title">Display Over Other Apps</string>
+    <string name="perm_overlay_desc">Required on Android 14–16 so silent background camera capture is allowed while the screen is locked.</string>
     <string name="perm_battery_title">Unrestricted Battery</string>
     <string name="perm_battery_desc">Prevents Android Doze from blocking silent background captures.</string>
     <string name="perm_status_granted">READY</string>
@@ -117,7 +119,7 @@
 
     <!-- Storage & System Rows -->
     <string name="settings_permissions_autostart_title">Permissions &amp; Autostart Check</string>
-    <string name="settings_permissions_healthy_sub">All 4 permissions active • Tap to inspect or test</string>
+    <string name="settings_permissions_healthy_sub">All 5 permissions active • Tap to inspect or test</string>
     <string name="settings_permissions_missing_sub">%1$d permission(s) missing • Tap to resolve</string>
     <string name="settings_clear_all_title">Clear All Photos</string>
     <string name="settings_clear_all_sub_count">%1$d captured photo(s) in private vault</string>
@@ -163,8 +165,9 @@
     <string name="msg_capture_started">Running silent front-camera test capture…</string>
     <string name="msg_capture_missing_camera">Camera permission is required to test capture.</string>
     <string name="msg_captured_silently">Captured silently: %1$s</string>
-    <string name="msg_grant_camera_admin_first">Grant Camera and Device Admin permissions first to arm Sentinel.</string>
+    <string name="msg_grant_camera_admin_first">Grant Camera, Display Over Other Apps, and Device Admin permissions first to arm Sentinel.</string>
     <string name="msg_capture_service_error">Could not start camera service: %1$s</string>
+    <string name="msg_capture_overlay_required">Background camera blocked by Android. Grant \'Display over other apps\' permission in Settings.</string>
     <string name="msg_camera_unavailable">No camera hardware available.</string>
     <string name="msg_camera_busy">Camera busy or unavailable.</string>
     <string name="msg_capture_failed">Capture failed: %1$s</string>

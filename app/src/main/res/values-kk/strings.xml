@@ -5,7 +5,7 @@
     <!-- Device Admin -->
     <string name="device_admin_label">Бақлаушы құлып қорғауы</string>
     <string name="device_admin_description">Қате құлып ашу әрекеттерін бақылап, алдыңғы камера арқылы жасырын суретті жеке қоймаға сақтайды.</string>
-    <string name="device_admin_explanation">Бақлаушы құрылғы әкімшісі рұқсатын тек қате құпиясөз енгізу әрекеттерін анықтау және жасырын сурет түсіру үшін пайдаланады.</string>
+    <string name="device_admin_explanation">Бақлаушы құрылғы әкімшісі рұқсатын тек қате PIN, құпиясөз және өрнек енгізу әрекеттерін анықтау (Android саусақ ізі немесе бет-әлпет қателерін жібермейді) және жасырын сурет түсіру үшін пайдаланады.</string>
 
     <!-- Foreground Service Notification -->
     <string name="capture_channel_name">Қауіпсіздік түсірілімі</string>
@@ -16,9 +16,9 @@
     <!-- Onboarding / One-Time Permission Chain -->
     <string name="onboarding_badge">БІР РЕТТІК БАПТАУ</string>
     <string name="onboarding_title">Құрылғы қорғауын қосыңыз</string>
-    <string name="onboarding_subtitle">Төрт негізгі Android рұқсатын бір рет беріңіз. Біреу құлып экранында қате құпиясөз енгізсе, Бақлаушы алдыңғы камерамен жасырын сурет түсіреді.</string>
+    <string name="onboarding_subtitle">Бес негізгі Android рұқсатын бір рет беріңіз. Біреу құлып экранында қате PIN, өрнек немесе құпиясөз енгізсе, Бақлаушы алдыңғы камерамен жасырын сурет түсіреді.</string>
     <string name="btn_grant_all_activate">Барлық рұқсаттарды беру және қосу</string>
-    <string name="btn_continue_setup">Баптауды жалғастыру (%1$d / 4 қалды)</string>
+    <string name="btn_continue_setup">Баптауды жалғастыру (%1$d / 5 қалды)</string>
     <string name="btn_open_app_settings">Қолданба баптауларын ашу</string>
 
     <string name="perm_camera_title">Алдыңғы камераға рұқсат</string>
@@ -26,7 +26,9 @@
     <string name="perm_notifications_title">Қауіпсіздік хабарландырулары</string>
     <string name="perm_notifications_desc">Android 13+ жүйесінде қысқа камера қызметі үшін қажет.</string>
     <string name="perm_device_admin_title">Құлып экранын бақылау</string>
-    <string name="perm_device_admin_desc">Device Admin арқылы қате PIN, өрнек немесе құпиясөз әрекеттерін анықтайды.</string>
+    <string name="perm_device_admin_desc">Device Admin арқылы қате PIN, өрнек немесе құпиясөз әрекеттерін анықтайды (саусақ ізі мен бет-әлпет қателерін жібермейді).</string>
+    <string name="perm_overlay_title">Басқа қолданбалар үстінен көрсету</string>
+    <string name="perm_overlay_desc">Android 14–16 жүйесінде экран құлыптаулы кезде фонда жасырын камера түсіруі үшін қажет.</string>
     <string name="perm_battery_title">Шектеусіз батарея</string>
     <string name="perm_battery_desc">Android Doze фондық режимде сурет түсіруді бұғаттауына жол бермейді.</string>
     <string name="perm_status_granted">ДАЙЫН</string>
@@ -112,7 +114,7 @@
 
     <!-- Storage & System Rows -->
     <string name="settings_permissions_autostart_title">Рұқсаттар және автоіске қосу тексерісі</string>
-    <string name="settings_permissions_healthy_sub">Барлық 4 рұқсат белсенді • Тексеру үшін басыңыз</string>
+    <string name="settings_permissions_healthy_sub">Барлық 5 рұқсат белсенді • Тексеру үшін басыңыз</string>
     <string name="settings_permissions_missing_sub">%1$d рұқсат жетіспейді • Баптау үшін басыңыз</string>
     <string name="settings_clear_all_title">Барлық суреттерді жою</string>
     <string name="settings_clear_all_sub_count">Құпия қоймада %1$d сурет бар</string>
@@ -158,8 +160,9 @@
     <string name="msg_capture_started">Алдыңғы камерадан дыбыссыз сынақ суреті түсірілуде…</string>
     <string name="msg_capture_missing_camera">Сынақ үшін камера рұқсаты қажет.</string>
     <string name="msg_captured_silently">Жасырын сақталды: %1$s</string>
-    <string name="msg_grant_camera_admin_first">Қорғауды қосу үшін алдымен Камера және Device Admin рұқсаттарын беріңіз.</string>
+    <string name="msg_grant_camera_admin_first">Қорғауды қосу үшін алдымен Камера, Үстінен көрсету және Device Admin рұқсаттарын беріңіз.</string>
     <string name="msg_capture_service_error">Камера қызметін іске қосу мүмкін болмады: %1$s</string>
+    <string name="msg_capture_overlay_required">Android фондық камераны бұғаттады. Баптауларда «Басқа қолданбалар үстінен көрсету» рұқсатын беріңіз.</string>
     <string name="msg_camera_unavailable">Камера құрылғысы табылмады.</string>
     <string name="msg_camera_busy">Камера бос емес немесе қолжетімсіз.</string>
     <string name="msg_capture_failed">Сурет түсіру қатесі: %1$s</string>

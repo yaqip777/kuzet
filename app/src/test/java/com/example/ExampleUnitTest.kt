@@ -32,7 +32,7 @@ class ExampleUnitTest {
     fun `permission chain steps resolve in strict order`() {
         val initial = PermissionStatusSnapshot(notificationsGranted = false)
         assertEquals(PermissionStep.CAMERA, initial.nextMissingStep)
-        assertEquals(4, initial.missingCount)
+        assertEquals(5, initial.missingCount)
 
         val afterCamera = initial.copy(cameraGranted = true)
         assertEquals(PermissionStep.NOTIFICATIONS, afterCamera.nextMissingStep)
@@ -41,9 +41,12 @@ class ExampleUnitTest {
         assertEquals(PermissionStep.DEVICE_ADMIN, afterNotifs.nextMissingStep)
 
         val afterAdmin = afterNotifs.copy(deviceAdminActive = true)
-        assertEquals(PermissionStep.BATTERY_OPTIMIZATION, afterAdmin.nextMissingStep)
+        assertEquals(PermissionStep.OVERLAY, afterAdmin.nextMissingStep)
 
-        val allReady = afterAdmin.copy(batteryOptimizationIgnored = true)
+        val afterOverlay = afterAdmin.copy(overlayGranted = true)
+        assertEquals(PermissionStep.BATTERY_OPTIMIZATION, afterOverlay.nextMissingStep)
+
+        val allReady = afterOverlay.copy(batteryOptimizationIgnored = true)
         assertEquals(PermissionStep.COMPLETE, allReady.nextMissingStep)
         assertTrue(allReady.allGranted)
     }

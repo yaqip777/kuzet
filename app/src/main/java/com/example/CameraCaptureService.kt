@@ -1,20 +1,25 @@
 package com.example
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.SurfaceTexture
 import android.os.Build
 import android.util.Log
+import android.view.Surface
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.example.data.CameraQuality
@@ -22,7 +27,9 @@ import com.example.data.IntruderPhotoRepository
 import com.example.data.SentinelPreferences
 import com.example.security.PermissionHelper
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
@@ -33,11 +40,10 @@ import kotlin.coroutines.resume
 
 /**
  * Short-lived `camera` ForegroundService that performs headless, silent front-camera capture
- * using CameraX [ImageCapture] bound directly to [LifecycleService]'s [androidx.lifecycle.ServiceLifecycleDispatcher].
+ * using CameraX [Preview] (headless [SurfaceTexture]) + [ImageCapture] bound to [LifecycleService].
  *
- * Queues incoming failed-attempt triggers sequentially rather than dropping rapid consecutive
- * triggers, so every wrong password entry (from the configured threshold onward) produces its
- * own distinct saved photo.
+ * Binding a headless [Preview] alongside [ImageCapture] keeps the Camera2 3A pipeline (AE/AWB)
+ * streaming during the ~850 ms warm-up delay so captures are properly exposed rather than dark.
  */
 class CameraCaptureService : LifecycleService() {
 
@@ -53,9 +59,14 @@ class CameraCaptureService : LifecycleService() {
     private val isProcessingQueue = AtomicBoolean(false)
 
     private var cameraProvider: ProcessCameraProvider? = null
+    private var boundPreview: Preview? = null
     private var boundImageCapture: ImageCapture? = null
     private var boundQuality: CameraQuality? = null
+    private var dummySurfaceTexture: SurfaceTexture? = null
+    private var dummyPreviewSurface: Surface? = null
+
     private var captureExecutor: ExecutorService? = null
+    private var captureJob: Job? = null
     private var watchdogJob: Job? = null
     private var latestStartId: Int = 0
 
@@ -67,10 +78,16 @@ class CameraCaptureService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        latestStartId = startId
+        synchronized(queueLock) {
+            latestStartId = startId
+        }
 
         if (!promoteToForeground()) {
-            stopSelf(startId)
+            synchronized(queueLock) {
+                if (!isProcessingQueue.get() && pendingRequests.isEmpty()) {
+                    stopSelfResult(startId)
+                }
+            }
             return START_NOT_STICKY
         }
 
@@ -100,6 +117,7 @@ class CameraCaptureService : LifecycleService() {
         )
 
         val shouldStartWorker: Boolean
+        val queueSize: Int
         synchronized(queueLock) {
             if (pendingRequests.size < MAX_QUEUED_REQUESTS) {
                 pendingRequests.addLast(request)
@@ -108,6 +126,7 @@ class CameraCaptureService : LifecycleService() {
                 pendingRequests.removeFirst()
                 pendingRequests.addLast(request)
             }
+            queueSize = pendingRequests.size
             shouldStartWorker = isProcessingQueue.compareAndSet(false, true)
         }
 
@@ -115,10 +134,7 @@ class CameraCaptureService : LifecycleService() {
             IntruderPhotoRepository.setCapturingState(true)
             processNextRequestInQueue()
         } else {
-            Log.d(
-                TAG,
-                "Queued capture request (attempt=#$attemptNumber, queueSize=${synchronized(queueLock) { pendingRequests.size }})."
-            )
+            Log.d(TAG, "Queued capture request (attempt=#$attemptNumber, queueSize=$queueSize).")
         }
 
         return START_NOT_STICKY
@@ -134,11 +150,25 @@ class CameraCaptureService : LifecycleService() {
             }
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, foregroundType)
             true
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Background camera FGS denied by OS (SecurityException)", e)
+            val msg = if (!PermissionHelper.hasOverlayPermission(this)) {
+                getString(R.string.msg_capture_overlay_required)
+            } else {
+                getString(R.string.msg_capture_service_error, e.localizedMessage ?: "")
+            }
+            IntruderPhotoRepository.notifyCaptureError(msg)
+            false
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to enter foreground camera mode", e)
-            IntruderPhotoRepository.notifyCaptureError(
-                getString(R.string.msg_capture_service_error, e.message ?: "")
-            )
+            val isFgsStartDenied = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                e is ForegroundServiceStartNotAllowedException
+            Log.e(TAG, "Failed to enter foreground camera mode (fgsDenied=$isFgsStartDenied)", e)
+            val msg = if (isFgsStartDenied && !PermissionHelper.hasOverlayPermission(this)) {
+                getString(R.string.msg_capture_overlay_required)
+            } else {
+                getString(R.string.msg_capture_service_error, e.localizedMessage ?: "")
+            }
+            IntruderPhotoRepository.notifyCaptureError(msg)
             false
         }
     }
@@ -157,9 +187,16 @@ class CameraCaptureService : LifecycleService() {
     }
 
     private fun ensureCameraAndExecuteRequest(request: CaptureRequest) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            Log.w(TAG, "Service lifecycle not started (${lifecycle.currentState}); stopping.")
+            clearQueueAndStop()
+            return
+        }
+
         val existingCapture = boundImageCapture
         if (cameraProvider != null && existingCapture != null && boundQuality == request.quality) {
-            lifecycleScope.launch {
+            captureJob?.cancel()
+            captureJob = lifecycleScope.launch {
                 delay(CONSECUTIVE_SETTLE_DELAY_MS)
                 executeBurstSequence(existingCapture, request)
                 processNextRequestInQueue()
@@ -170,6 +207,17 @@ class CameraCaptureService : LifecycleService() {
         val providerFuture = ProcessCameraProvider.getInstance(this)
         providerFuture.addListener(
             {
+                if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) || !isProcessingQueue.get()) {
+                    Log.w(
+                        TAG,
+                        "Aborting camera bind: state=${lifecycle.currentState}, processing=${isProcessingQueue.get()}"
+                    )
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                        clearQueueAndStop()
+                    }
+                    return@addListener
+                }
+
                 try {
                     val provider = providerFuture.get()
                     cameraProvider = provider
@@ -197,12 +245,33 @@ class CameraCaptureService : LifecycleService() {
                         .setJpegQuality(jpegQuality)
                         .build()
 
+                    val headlessPreview = buildHeadlessPreview()
+
                     provider.unbindAll()
-                    provider.bindToLifecycle(this, selector, imageCapture)
+                    if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                        releaseDummySurface()
+                        return@addListener
+                    }
+
+                    try {
+                        provider.bindToLifecycle(this, selector, headlessPreview, imageCapture)
+                        boundPreview = headlessPreview
+                    } catch (comboEx: IllegalArgumentException) {
+                        Log.w(
+                            TAG,
+                            "Device rejected Preview+ImageCapture combination; falling back to ImageCapture only.",
+                            comboEx
+                        )
+                        releaseDummySurface()
+                        provider.bindToLifecycle(this, selector, imageCapture)
+                    }
+
                     boundImageCapture = imageCapture
                     boundQuality = request.quality
 
-                    lifecycleScope.launch {
+                    captureJob?.cancel()
+                    captureJob = lifecycleScope.launch {
+                        // Allow Camera2 3A (AE/AWB) to converge on the live preview stream
                         delay(AE_SETTLE_DELAY_MS)
                         executeBurstSequence(imageCapture, request)
                         processNextRequestInQueue()
@@ -217,14 +286,45 @@ class CameraCaptureService : LifecycleService() {
         )
     }
 
+    private fun buildHeadlessPreview(): Preview {
+        releaseDummySurface()
+        val preview = Preview.Builder().build()
+        val mainExecutor = ContextCompat.getMainExecutor(this)
+        preview.setSurfaceProvider(mainExecutor) { surfaceRequest ->
+            val resolution = surfaceRequest.resolution
+            val texture = SurfaceTexture(0).apply {
+                setDefaultBufferSize(resolution.width, resolution.height)
+            }
+            val surface = Surface(texture)
+            dummySurfaceTexture = texture
+            dummyPreviewSurface = surface
+            surfaceRequest.provideSurface(surface, mainExecutor) {
+                runCatching { surface.release() }
+                runCatching { texture.release() }
+                if (dummyPreviewSurface === surface) dummyPreviewSurface = null
+                if (dummySurfaceTexture === texture) dummySurfaceTexture = null
+            }
+        }
+        return preview
+    }
+
+    private fun releaseDummySurface() {
+        boundPreview?.setSurfaceProvider(null)
+        boundPreview = null
+        runCatching { dummyPreviewSurface?.release() }
+        dummyPreviewSurface = null
+        runCatching { dummySurfaceTexture?.release() }
+        dummySurfaceTexture = null
+    }
+
     private suspend fun executeBurstSequence(imageCapture: ImageCapture, request: CaptureRequest) {
         for (shotIndex in 1..request.burstCount) {
-            if (!isProcessingQueue.get()) break
+            if (!isProcessingQueue.get() || !currentCoroutineContext().isActive) break
             val savedName = captureSingleFrame(imageCapture, request.attemptNumber)
             if (savedName != null) {
                 IntruderPhotoRepository.notifyCaptureSaved(savedName)
             }
-            if (shotIndex < request.burstCount) {
+            if (shotIndex < request.burstCount && isProcessingQueue.get()) {
                 delay(BURST_INTERVAL_MS)
             }
         }
@@ -288,7 +388,7 @@ class CameraCaptureService : LifecycleService() {
         watchdogJob?.cancel()
         watchdogJob = lifecycleScope.launch {
             delay(CAPTURE_TIMEOUT_MS)
-            if (isProcessingQueue.get()) {
+            if (isActive && isProcessingQueue.get()) {
                 Log.w(TAG, "Camera capture timed out after ${CAPTURE_TIMEOUT_MS}ms; releasing hardware.")
                 IntruderPhotoRepository.notifyCaptureError(getString(R.string.msg_capture_timeout))
                 clearQueueAndStop()
@@ -297,37 +397,46 @@ class CameraCaptureService : LifecycleService() {
     }
 
     private fun finishAndStopIfQueueEmpty() {
-        val shouldStop: Boolean
+        var nextRequest: CaptureRequest? = null
         synchronized(queueLock) {
             if (pendingRequests.isNotEmpty()) {
-                shouldStop = false
+                nextRequest = pendingRequests.removeFirst()
             } else {
                 isProcessingQueue.set(false)
-                shouldStop = true
+                finishAndStopLocked()
             }
         }
 
-        if (!shouldStop) {
-            processNextRequestInQueue()
-            return
+        nextRequest?.let { req ->
+            startWatchdog()
+            ensureCameraAndExecuteRequest(req)
         }
-
-        finishAndStop()
     }
 
     private fun clearQueueAndStop() {
         synchronized(queueLock) {
             pendingRequests.clear()
             isProcessingQueue.set(false)
+            finishAndStopLocked()
         }
-        finishAndStop()
     }
 
     private fun finishAndStop() {
+        synchronized(queueLock) {
+            pendingRequests.clear()
+            isProcessingQueue.set(false)
+            finishAndStopLocked()
+        }
+    }
+
+    private fun finishAndStopLocked() {
         watchdogJob?.cancel()
         watchdogJob = null
+        captureJob?.cancel()
+        captureJob = null
 
         runCatching { cameraProvider?.unbindAll() }
+        releaseDummySurface()
         cameraProvider = null
         boundImageCapture = null
         boundQuality = null
@@ -335,16 +444,25 @@ class CameraCaptureService : LifecycleService() {
         IntruderPhotoRepository.setCapturingState(false)
 
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelf(latestStartId)
+        val stopId = latestStartId
+        if (stopId > 0) {
+            stopSelfResult(stopId)
+        } else {
+            stopSelf()
+        }
     }
 
     override fun onDestroy() {
         watchdogJob?.cancel()
+        watchdogJob = null
+        captureJob?.cancel()
+        captureJob = null
         synchronized(queueLock) {
             pendingRequests.clear()
             isProcessingQueue.set(false)
         }
         runCatching { cameraProvider?.unbindAll() }
+        releaseDummySurface()
         cameraProvider = null
         boundImageCapture = null
         boundQuality = null
@@ -387,8 +505,8 @@ class CameraCaptureService : LifecycleService() {
         private const val TAG = "CameraCaptureService"
         private const val CHANNEL_ID = "sentinel_silent_capture_channel"
         private const val NOTIFICATION_ID = 4109
-        private const val AE_SETTLE_DELAY_MS = 250L
-        private const val CONSECUTIVE_SETTLE_DELAY_MS = 120L
+        private const val AE_SETTLE_DELAY_MS = 850L
+        private const val CONSECUTIVE_SETTLE_DELAY_MS = 250L
         private const val BURST_INTERVAL_MS = 1_000L
         private const val CAPTURE_TIMEOUT_MS = 20_000L
         private const val MAX_QUEUED_REQUESTS = 20

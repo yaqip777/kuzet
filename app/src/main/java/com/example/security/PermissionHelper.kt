@@ -26,23 +26,26 @@ enum class PermissionStep {
     CAMERA,
     NOTIFICATIONS,
     DEVICE_ADMIN,
+    OVERLAY,
     BATTERY_OPTIMIZATION,
     COMPLETE
 }
 
 /**
- * Snapshot of all four privileges required for reliable silent intruder capture.
+ * Snapshot of all five privileges required for reliable silent intruder capture on Android 11–16.
  */
 data class PermissionStatusSnapshot(
     val cameraGranted: Boolean = false,
     val notificationsGranted: Boolean = true,
     val deviceAdminActive: Boolean = false,
+    val overlayGranted: Boolean = false,
     val batteryOptimizationIgnored: Boolean = false,
 ) {
     val allGranted: Boolean
         get() = cameraGranted &&
             notificationsGranted &&
             deviceAdminActive &&
+            overlayGranted &&
             batteryOptimizationIgnored
 
     val missingCount: Int
@@ -50,6 +53,7 @@ data class PermissionStatusSnapshot(
             cameraGranted,
             notificationsGranted,
             deviceAdminActive,
+            overlayGranted,
             batteryOptimizationIgnored
         ).count { !it }
 
@@ -58,6 +62,7 @@ data class PermissionStatusSnapshot(
             !cameraGranted -> PermissionStep.CAMERA
             !notificationsGranted -> PermissionStep.NOTIFICATIONS
             !deviceAdminActive -> PermissionStep.DEVICE_ADMIN
+            !overlayGranted -> PermissionStep.OVERLAY
             !batteryOptimizationIgnored -> PermissionStep.BATTERY_OPTIMIZATION
             else -> PermissionStep.COMPLETE
         }
@@ -92,6 +97,13 @@ object PermissionHelper {
         return dpm.isAdminActive(getAdminComponentName(context))
     }
 
+    fun hasOverlayPermission(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Settings.canDrawOverlays(context)
+        } else {
+            true
+        }
+
     fun isIgnoringBatteryOptimizations(context: Context): Boolean {
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
             ?: return true
@@ -102,6 +114,7 @@ object PermissionHelper {
         cameraGranted = hasCameraPermission(context),
         notificationsGranted = hasNotificationPermission(context),
         deviceAdminActive = isDeviceAdminActive(context),
+        overlayGranted = hasOverlayPermission(context),
         batteryOptimizationIgnored = isIgnoringBatteryOptimizations(context),
     )
 
@@ -113,6 +126,18 @@ object PermissionHelper {
                 context.getString(R.string.device_admin_explanation)
             )
         }
+
+    fun createOverlayPermissionIntent(context: Context): Intent {
+        val directIntent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:${context.packageName}")
+        )
+        return if (directIntent.resolveActivity(context.packageManager) != null) {
+            directIntent
+        } else {
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+        }
+    }
 
     @SuppressLint("BatteryLife")
     fun createBatteryOptimizationIntent(context: Context): Intent {

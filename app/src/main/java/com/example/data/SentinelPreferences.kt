@@ -3,6 +3,7 @@ package com.example.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import androidx.core.os.UserManagerCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,86 +32,152 @@ enum class CameraQuality(val id: String) {
 }
 
 /**
- * Lightweight synchronous preferences store for Sentinel.
+ * Direct-Boot-safe preferences store for Sentinel.
  *
- * Uses SharedPreferences so [com.example.AdminReceiver] (a synchronous BroadcastReceiver)
- * can inspect protection toggles, attempt thresholds, burst count, and camera quality
- * immediately without async overhead, while exposing reactive [StateFlow]s for Compose UI.
+ * Lock-screen trigger preferences (`protection_enabled`, `failed_attempt_threshold`,
+ * `burst_photo_count`, `camera_quality`, `consecutive_failed_attempts`, `last_failed_attempt_ts`)
+ * are stored in Device Protected (DE) storage so [com.example.AdminReceiver] can inspect and
+ * update them safely even Before First Unlock (BFU) after a reboot.
+ *
+ * Sensitive UI/vault preferences (including App Lock PIN hash and salt) remain strictly inside
+ * Credential Encrypted (CE) storage (`sentinel_vault_prefs`) and are guarded against locked CE access.
  */
 class SentinelPreferences(context: Context) {
 
-    private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext: Context = context.applicationContext
+    private val deviceContext: Context = appContext.createDeviceProtectedStorageContext()
+
+    private val devicePrefs: SharedPreferences =
+        deviceContext.getSharedPreferences(DEVICE_PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val cePrefsOrNull: SharedPreferences?
+        get() {
+            if (!UserManagerCompat.isUserUnlocked(appContext)) return null
+            return runCatching {
+                appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            }.getOrNull()
+        }
+
+    init {
+        migrateTriggerPrefsToDeviceProtectedIfNeeded()
+    }
+
+    private fun migrateTriggerPrefsToDeviceProtectedIfNeeded() {
+        if (devicePrefs.getBoolean(KEY_DE_MIGRATION_DONE, false)) return
+        val ce = cePrefsOrNull ?: return
+        synchronized(SentinelPreferences::class.java) {
+            if (devicePrefs.getBoolean(KEY_DE_MIGRATION_DONE, false)) return
+            val editor = devicePrefs.edit()
+            if (ce.contains(KEY_PROTECTION_ENABLED) && !devicePrefs.contains(KEY_PROTECTION_ENABLED)) {
+                editor.putBoolean(KEY_PROTECTION_ENABLED, ce.getBoolean(KEY_PROTECTION_ENABLED, false))
+            }
+            if (ce.contains(KEY_FAILED_ATTEMPT_THRESHOLD) && !devicePrefs.contains(KEY_FAILED_ATTEMPT_THRESHOLD)) {
+                editor.putInt(KEY_FAILED_ATTEMPT_THRESHOLD, ce.getInt(KEY_FAILED_ATTEMPT_THRESHOLD, 1))
+            }
+            if (ce.contains(KEY_BURST_PHOTO_COUNT) && !devicePrefs.contains(KEY_BURST_PHOTO_COUNT)) {
+                editor.putInt(KEY_BURST_PHOTO_COUNT, ce.getInt(KEY_BURST_PHOTO_COUNT, 1))
+            }
+            if (ce.contains(KEY_CAMERA_QUALITY) && !devicePrefs.contains(KEY_CAMERA_QUALITY)) {
+                editor.putString(
+                    KEY_CAMERA_QUALITY,
+                    ce.getString(KEY_CAMERA_QUALITY, CameraQuality.STANDARD.id)
+                )
+            }
+            if (ce.contains(KEY_CONSECUTIVE_FAILED_ATTEMPTS) && !devicePrefs.contains(KEY_CONSECUTIVE_FAILED_ATTEMPTS)) {
+                editor.putInt(
+                    KEY_CONSECUTIVE_FAILED_ATTEMPTS,
+                    ce.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
+                )
+            }
+            if (ce.contains(KEY_LAST_FAILED_ATTEMPT_TS) && !devicePrefs.contains(KEY_LAST_FAILED_ATTEMPT_TS)) {
+                editor.putLong(
+                    KEY_LAST_FAILED_ATTEMPT_TS,
+                    ce.getLong(KEY_LAST_FAILED_ATTEMPT_TS, 0L)
+                )
+            }
+            editor.putBoolean(KEY_DE_MIGRATION_DONE, true)
+            editor.commit()
+        }
+    }
 
     val isOnboardingComplete: Boolean
-        get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
+        get() = cePrefsOrNull?.getBoolean(KEY_ONBOARDING_COMPLETE, false) ?: false
 
     val isProtectionEnabled: Boolean
-        get() = prefs.getBoolean(KEY_PROTECTION_ENABLED, false)
+        get() = devicePrefs.getBoolean(KEY_PROTECTION_ENABLED, false)
 
     val lastCaptureTimestampMs: Long
-        get() = prefs.getLong(KEY_LAST_CAPTURE_TS, 0L)
+        get() = cePrefsOrNull?.getLong(KEY_LAST_CAPTURE_TS, 0L)
+            ?: devicePrefs.getLong(KEY_LAST_CAPTURE_TS, 0L)
 
     val themeMode: ThemeMode
-        get() = ThemeMode.fromId(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id))
+        get() = ThemeMode.fromId(cePrefsOrNull?.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id))
 
     val failedAttemptThreshold: Int
-        get() = prefs.getInt(KEY_FAILED_ATTEMPT_THRESHOLD, 1).coerceIn(1, 3)
+        get() = devicePrefs.getInt(KEY_FAILED_ATTEMPT_THRESHOLD, 1).coerceIn(1, 3)
 
     val burstPhotoCount: Int
-        get() = prefs.getInt(KEY_BURST_PHOTO_COUNT, 1).coerceIn(1, 3)
+        get() = devicePrefs.getInt(KEY_BURST_PHOTO_COUNT, 1).coerceIn(1, 3)
 
     val cameraQuality: CameraQuality
-        get() = CameraQuality.fromId(prefs.getString(KEY_CAMERA_QUALITY, CameraQuality.STANDARD.id))
+        get() = CameraQuality.fromId(devicePrefs.getString(KEY_CAMERA_QUALITY, CameraQuality.STANDARD.id))
 
     val isAppLockEnabled: Boolean
-        get() = prefs.getBoolean(KEY_APP_LOCK_ENABLED, false) && hasAppLockPinConfigured()
+        get() = (cePrefsOrNull?.getBoolean(KEY_APP_LOCK_ENABLED, false) ?: false) &&
+            hasAppLockPinConfigured()
 
-    fun hasAppLockPinConfigured(): Boolean =
-        !prefs.getString(KEY_APP_LOCK_HASH, null).isNullOrEmpty() &&
-            !prefs.getString(KEY_APP_LOCK_SALT, null).isNullOrEmpty()
+    fun hasAppLockPinConfigured(): Boolean {
+        val ce = cePrefsOrNull ?: return false
+        return !ce.getString(KEY_APP_LOCK_HASH, null).isNullOrEmpty() &&
+            !ce.getString(KEY_APP_LOCK_SALT, null).isNullOrEmpty()
+    }
 
     fun setOnboardingComplete(complete: Boolean) {
-        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, complete).apply()
+        cePrefsOrNull?.edit()?.putBoolean(KEY_ONBOARDING_COMPLETE, complete)?.apply()
         _onboardingCompleteFlow.value = complete
     }
 
     fun setProtectionEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_PROTECTION_ENABLED, enabled).apply()
+        devicePrefs.edit().putBoolean(KEY_PROTECTION_ENABLED, enabled).apply()
+        cePrefsOrNull?.edit()?.putBoolean(KEY_PROTECTION_ENABLED, enabled)?.apply()
         _protectionEnabledFlow.value = enabled
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        prefs.edit().putString(KEY_THEME_MODE, mode.id).apply()
+        cePrefsOrNull?.edit()?.putString(KEY_THEME_MODE, mode.id)?.apply()
         _themeModeFlow.value = mode
     }
 
     fun setFailedAttemptThreshold(threshold: Int) {
         val clamped = threshold.coerceIn(1, 3)
-        prefs.edit().putInt(KEY_FAILED_ATTEMPT_THRESHOLD, clamped).apply()
+        devicePrefs.edit().putInt(KEY_FAILED_ATTEMPT_THRESHOLD, clamped).apply()
+        cePrefsOrNull?.edit()?.putInt(KEY_FAILED_ATTEMPT_THRESHOLD, clamped)?.apply()
         _failedAttemptThresholdFlow.value = clamped
     }
 
     fun setBurstPhotoCount(count: Int) {
         val clamped = count.coerceIn(1, 3)
-        prefs.edit().putInt(KEY_BURST_PHOTO_COUNT, clamped).apply()
+        devicePrefs.edit().putInt(KEY_BURST_PHOTO_COUNT, clamped).apply()
+        cePrefsOrNull?.edit()?.putInt(KEY_BURST_PHOTO_COUNT, clamped)?.apply()
         _burstPhotoCountFlow.value = clamped
     }
 
     fun setCameraQuality(quality: CameraQuality) {
-        prefs.edit().putString(KEY_CAMERA_QUALITY, quality.id).apply()
+        devicePrefs.edit().putString(KEY_CAMERA_QUALITY, quality.id).apply()
+        cePrefsOrNull?.edit()?.putString(KEY_CAMERA_QUALITY, quality.id)?.apply()
         _cameraQualityFlow.value = quality
     }
 
     /**
      * Hashes and stores a 4-digit App Lock PIN using a per-installation random 16-byte salt
-     * and SHA-256 so the raw PIN is never persisted in SharedPreferences.
+     * and SHA-256 strictly inside Credential Encrypted storage.
      */
     fun setAppLockPin(pin: String) {
         require(pin.length == 4 && pin.all { it.isDigit() }) { "PIN must be 4 digits" }
+        val ce = cePrefsOrNull ?: return
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val hash = hashPin(pin, salt)
-        prefs.edit()
+        ce.edit()
             .putString(KEY_APP_LOCK_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
             .putString(KEY_APP_LOCK_HASH, Base64.encodeToString(hash, Base64.NO_WRAP))
             .putBoolean(KEY_APP_LOCK_ENABLED, true)
@@ -120,8 +187,9 @@ class SentinelPreferences(context: Context) {
 
     fun verifyAppLockPin(candidatePin: String): Boolean {
         if (candidatePin.length != 4 || !candidatePin.all { it.isDigit() }) return false
-        val saltB64 = prefs.getString(KEY_APP_LOCK_SALT, null) ?: return false
-        val hashB64 = prefs.getString(KEY_APP_LOCK_HASH, null) ?: return false
+        val ce = cePrefsOrNull ?: return false
+        val saltB64 = ce.getString(KEY_APP_LOCK_SALT, null) ?: return false
+        val hashB64 = ce.getString(KEY_APP_LOCK_HASH, null) ?: return false
         val salt = Base64.decode(saltB64, Base64.NO_WRAP)
         val expectedHash = Base64.decode(hashB64, Base64.NO_WRAP)
         val actualHash = hashPin(candidatePin, salt)
@@ -130,41 +198,36 @@ class SentinelPreferences(context: Context) {
 
     fun setAppLockEnabled(enabled: Boolean) {
         if (enabled && !hasAppLockPinConfigured()) return
-        prefs.edit().putBoolean(KEY_APP_LOCK_ENABLED, enabled).apply()
+        cePrefsOrNull?.edit()?.putBoolean(KEY_APP_LOCK_ENABLED, enabled)?.apply()
         _appLockEnabledFlow.value = isAppLockEnabled
     }
 
     fun clearAppLockPin() {
-        prefs.edit()
-            .remove(KEY_APP_LOCK_SALT)
-            .remove(KEY_APP_LOCK_HASH)
-            .putBoolean(KEY_APP_LOCK_ENABLED, false)
-            .apply()
+        cePrefsOrNull?.edit()
+            ?.remove(KEY_APP_LOCK_SALT)
+            ?.remove(KEY_APP_LOCK_HASH)
+            ?.putBoolean(KEY_APP_LOCK_ENABLED, false)
+            ?.apply()
         _appLockEnabledFlow.value = false
     }
 
     fun recordLastCapture(timestampMs: Long) {
-        prefs.edit().putLong(KEY_LAST_CAPTURE_TS, timestampMs).apply()
+        devicePrefs.edit().putLong(KEY_LAST_CAPTURE_TS, timestampMs).apply()
+        cePrefsOrNull?.edit()?.putLong(KEY_LAST_CAPTURE_TS, timestampMs)?.apply()
         _lastCaptureTimestampFlow.value = timestampMs
     }
 
     val consecutiveFailedAttempts: Int
-        get() = prefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
+        get() = devicePrefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
 
     /**
-     * Increments consecutive failed password attempts and evaluates the configured
-     * [failedAttemptThreshold].
-     *
-     * Once [failedAttemptThreshold] is reached (e.g., 1st, 2nd, or 3rd), returns the current
-     * attempt number on **that attempt and every subsequent failed attempt** until
-     * [resetFailedAttempts] is called on unlock. Rapid consecutive triggers are never dropped.
-     *
-     * Returns `null` when the attempt count is still below [failedAttemptThreshold].
+     * Increments consecutive failed password attempts in Device Protected Storage and evaluates
+     * the configured [failedAttemptThreshold]. Safe to call Before First Unlock (BFU).
      */
     @Synchronized
     fun recordFailedAttemptAndGetCaptureAttempt(nowMs: Long = System.currentTimeMillis()): Int? {
-        val lastAttemptTs = prefs.getLong(KEY_LAST_FAILED_ATTEMPT_TS, 0L)
-        val storedPreviousCount = prefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
+        val lastAttemptTs = devicePrefs.getLong(KEY_LAST_FAILED_ATTEMPT_TS, 0L)
+        val storedPreviousCount = devicePrefs.getInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
         val (currentCount, shouldCapture) = evaluateFailedAttempt(
             previousCount = storedPreviousCount,
             lastAttemptTs = lastAttemptTs,
@@ -172,7 +235,7 @@ class SentinelPreferences(context: Context) {
             nowMs = nowMs,
         )
 
-        prefs.edit()
+        devicePrefs.edit()
             .putInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, currentCount)
             .putLong(KEY_LAST_FAILED_ATTEMPT_TS, nowMs)
             .commit()
@@ -182,7 +245,7 @@ class SentinelPreferences(context: Context) {
 
     @Synchronized
     fun resetFailedAttempts() {
-        prefs.edit()
+        devicePrefs.edit()
             .putInt(KEY_CONSECUTIVE_FAILED_ATTEMPTS, 0)
             .putLong(KEY_LAST_FAILED_ATTEMPT_TS, 0L)
             .commit()
@@ -207,6 +270,9 @@ class SentinelPreferences(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "sentinel_vault_prefs"
+        private const val DEVICE_PREFS_NAME = "sentinel_device_prefs"
+        private const val KEY_DE_MIGRATION_DONE = "de_trigger_prefs_migrated_v1"
+
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         private const val KEY_PROTECTION_ENABLED = "protection_enabled"
         private const val KEY_LAST_CAPTURE_TS = "last_capture_ts"
@@ -223,13 +289,6 @@ class SentinelPreferences(context: Context) {
         /** Reset attempt counter if > 15 minutes pass without unlock/failure. */
         const val ATTEMPT_WINDOW_RESET_MS = 15 * 60_000L
 
-        /**
-         * Pure evaluation for consecutive failed unlock attempts:
-         * - Resets count to 1 if [ATTEMPT_WINDOW_RESET_MS] elapsed since [lastAttemptTs].
-         * - Otherwise increments [previousCount] by 1.
-         * - Triggers capture (`shouldCapture = true`) on the attempt matching [threshold] AND
-         *   on every subsequent failed attempt (`currentCount >= threshold`).
-         */
         fun evaluateFailedAttempt(
             previousCount: Int,
             lastAttemptTs: Long,
@@ -250,7 +309,12 @@ class SentinelPreferences(context: Context) {
         var isSessionUnlocked: Boolean = false
 
         @Volatile
+        @set:JvmName("assignInternalActivityTransition")
         var isInternalActivityTransition: Boolean = false
+
+        fun setInternalActivityTransition(inTransition: Boolean) {
+            isInternalActivityTransition = inTransition
+        }
 
         private val _onboardingCompleteFlow = MutableStateFlow(false)
         val onboardingCompleteFlow: StateFlow<Boolean> = _onboardingCompleteFlow.asStateFlow()

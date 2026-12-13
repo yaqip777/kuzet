@@ -47,7 +47,10 @@ data class SentinelUiState(
 ) {
     /** Protection is truly active only when toggled on AND critical runtime hooks are ready. */
     val isEffectivelyArmed: Boolean
-        get() = isProtectionEnabled && permissions.cameraGranted && permissions.deviceAdminActive
+        get() = isProtectionEnabled &&
+            permissions.cameraGranted &&
+            permissions.deviceAdminActive &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || permissions.overlayGranted)
 }
 
 class SentinelViewModel(application: Application) : AndroidViewModel(application) {
@@ -204,7 +207,9 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
 
     fun toggleProtection(enabled: Boolean) {
         val snapshot = PermissionHelper.getStatusSnapshot(getApplication())
-        if (enabled && (!snapshot.cameraGranted || !snapshot.deviceAdminActive)) {
+        val overlayMissingOnApi34Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            !snapshot.overlayGranted
+        if (enabled && (!snapshot.cameraGranted || !snapshot.deviceAdminActive || overlayMissingOnApi34Plus)) {
             _uiState.update {
                 it.copy(
                     permissions = snapshot,
@@ -244,13 +249,16 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
                 it.copy(snackbarMessage = context.getString(R.string.msg_capture_started))
             }
         } catch (e: Exception) {
-            _uiState.update {
-                it.copy(
-                    snackbarMessage = context.getString(
-                        R.string.msg_capture_service_error,
-                        e.localizedMessage ?: ""
-                    )
+            val errMsg = if (!PermissionHelper.hasOverlayPermission(context)) {
+                context.getString(R.string.msg_capture_overlay_required)
+            } else {
+                context.getString(
+                    R.string.msg_capture_service_error,
+                    e.localizedMessage ?: ""
                 )
+            }
+            _uiState.update {
+                it.copy(snackbarMessage = errMsg)
             }
         }
     }

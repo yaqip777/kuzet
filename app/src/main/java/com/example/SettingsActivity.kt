@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.CameraFront
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
@@ -140,6 +141,12 @@ class SettingsActivity : AppCompatActivity() {
         handleStepResult(PermissionHelper.isDeviceAdminActive(this))
     }
 
+    private val overlayPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        handleStepResult(PermissionHelper.hasOverlayPermission(this))
+    }
+
     private val batteryOptimizationLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -203,6 +210,9 @@ class SettingsActivity : AppCompatActivity() {
                 }
 
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                    if (!isSequentialChainRunning) {
+                        SentinelPreferences.setInternalActivityTransition(false)
+                    }
                     refreshTick.intValue++
                 }
 
@@ -386,6 +396,7 @@ class SettingsActivity : AppCompatActivity() {
                                 startSequentialPermissionChain()
                             },
                             onOpenOemSettingsClick = {
+                                SentinelPreferences.setInternalActivityTransition(true)
                                 val opened = PermissionHelper.openOemBackgroundSettings(
                                     this@SettingsActivity
                                 )
@@ -412,16 +423,28 @@ class SettingsActivity : AppCompatActivity() {
                                         burstCount = prefs.burstPhotoCount,
                                         quality = prefs.cameraQuality,
                                     )
-                                    runCatching {
+                                    try {
                                         ContextCompat.startForegroundService(
                                             this@SettingsActivity,
                                             intent
                                         )
-                                    }
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            getString(R.string.msg_capture_started)
-                                        )
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                getString(R.string.msg_capture_started)
+                                            )
+                                        }
+                                    } catch (e: Exception) {
+                                        val errMsg = if (!PermissionHelper.hasOverlayPermission(this@SettingsActivity)) {
+                                            getString(R.string.msg_capture_overlay_required)
+                                        } else {
+                                            getString(
+                                                R.string.msg_capture_service_error,
+                                                e.localizedMessage ?: ""
+                                            )
+                                        }
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(errMsg)
+                                        }
                                     }
                                 }
                             },
@@ -452,7 +475,11 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isFinishing && prefs.isAppLockEnabled && !SentinelPreferences.isInternalActivityTransition) {
+        if (!isFinishing &&
+            !isChangingConfigurations &&
+            prefs.isAppLockEnabled &&
+            !SentinelPreferences.isInternalActivityTransition
+        ) {
             SentinelPreferences.isSessionUnlocked = false
         }
     }
@@ -477,25 +504,34 @@ class SettingsActivity : AppCompatActivity() {
         val snapshot = PermissionHelper.getStatusSnapshot(this)
         when (snapshot.nextMissingStep) {
             PermissionStep.CAMERA -> {
+                SentinelPreferences.setInternalActivityTransition(true)
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             }
             PermissionStep.NOTIFICATIONS -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    SentinelPreferences.setInternalActivityTransition(true)
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     advancePermissionChain()
                 }
             }
             PermissionStep.DEVICE_ADMIN -> {
+                SentinelPreferences.setInternalActivityTransition(true)
                 deviceAdminLauncher.launch(PermissionHelper.createDeviceAdminIntent(this))
             }
+            PermissionStep.OVERLAY -> {
+                SentinelPreferences.setInternalActivityTransition(true)
+                overlayPermissionLauncher.launch(PermissionHelper.createOverlayPermissionIntent(this))
+            }
             PermissionStep.BATTERY_OPTIMIZATION -> {
+                SentinelPreferences.setInternalActivityTransition(true)
                 batteryOptimizationLauncher.launch(
                     PermissionHelper.createBatteryOptimizationIntent(this)
                 )
             }
             PermissionStep.COMPLETE -> {
                 isSequentialChainRunning = false
+                SentinelPreferences.setInternalActivityTransition(false)
                 refreshTick.intValue++
             }
         }
@@ -951,6 +987,14 @@ private fun PermissionsStatusDialog(
                 )
                 PermissionStepRow(
                     stepNumber = "04",
+                    icon = Icons.Filled.Layers,
+                    title = stringResource(R.string.perm_overlay_title),
+                    description = stringResource(R.string.perm_overlay_desc),
+                    isGranted = permissions.overlayGranted,
+                    isActive = false
+                )
+                PermissionStepRow(
+                    stepNumber = "05",
                     icon = Icons.Filled.BatteryChargingFull,
                     title = stringResource(R.string.perm_battery_title),
                     description = stringResource(R.string.perm_battery_desc),

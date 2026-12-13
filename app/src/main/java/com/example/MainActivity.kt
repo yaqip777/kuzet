@@ -83,6 +83,13 @@ class MainActivity : AppCompatActivity() {
         handleStepResult(stepCompleted = active)
     }
 
+    private val overlayPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val granted = PermissionHelper.hasOverlayPermission(this)
+        handleStepResult(stepCompleted = granted)
+    }
+
     private val batteryOptimizationLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -121,7 +128,9 @@ class MainActivity : AppCompatActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
 
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                    SentinelPreferences.isInternalActivityTransition = false
+                    if (!isSequentialChainRunning) {
+                        SentinelPreferences.setInternalActivityTransition(false)
+                    }
                     viewModel.refreshSystemState()
                 }
 
@@ -256,12 +265,14 @@ class MainActivity : AppCompatActivity() {
         when (snapshot.nextMissingStep) {
             PermissionStep.CAMERA -> {
                 viewModel.setActiveChainStep(PermissionStep.CAMERA)
+                SentinelPreferences.setInternalActivityTransition(true)
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             }
 
             PermissionStep.NOTIFICATIONS -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     viewModel.setActiveChainStep(PermissionStep.NOTIFICATIONS)
+                    SentinelPreferences.setInternalActivityTransition(true)
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     advancePermissionChain()
@@ -270,11 +281,19 @@ class MainActivity : AppCompatActivity() {
 
             PermissionStep.DEVICE_ADMIN -> {
                 viewModel.setActiveChainStep(PermissionStep.DEVICE_ADMIN)
+                SentinelPreferences.setInternalActivityTransition(true)
                 deviceAdminLauncher.launch(PermissionHelper.createDeviceAdminIntent(this))
+            }
+
+            PermissionStep.OVERLAY -> {
+                viewModel.setActiveChainStep(PermissionStep.OVERLAY)
+                SentinelPreferences.setInternalActivityTransition(true)
+                overlayPermissionLauncher.launch(PermissionHelper.createOverlayPermissionIntent(this))
             }
 
             PermissionStep.BATTERY_OPTIMIZATION -> {
                 viewModel.setActiveChainStep(PermissionStep.BATTERY_OPTIMIZATION)
+                SentinelPreferences.setInternalActivityTransition(true)
                 batteryOptimizationLauncher.launch(
                     PermissionHelper.createBatteryOptimizationIntent(this)
                 )
@@ -282,6 +301,7 @@ class MainActivity : AppCompatActivity() {
 
             PermissionStep.COMPLETE -> {
                 isSequentialChainRunning = false
+                SentinelPreferences.setInternalActivityTransition(false)
                 viewModel.setActiveChainStep(null)
                 viewModel.refreshSystemState()
             }
@@ -289,12 +309,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openAppSettings() {
-        runCatching {
+        SentinelPreferences.setInternalActivityTransition(true)
+        val launched = runCatching {
             startActivity(PermissionHelper.createAppSettingsIntent(this))
+            true
+        }.getOrDefault(false)
+        if (!launched) {
+            SentinelPreferences.setInternalActivityTransition(false)
         }
     }
 
     private fun openXiaomiAutostart() {
+        SentinelPreferences.setInternalActivityTransition(true)
         val openedDedicatedScreen = PermissionHelper.openOemBackgroundSettings(this)
         if (!openedDedicatedScreen) {
             viewModel.showMessage(getString(R.string.msg_oem_settings_fallback))

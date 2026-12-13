@@ -75,15 +75,41 @@ object IntruderPhotoRepository {
     /**
      * Returns the private vault directory, creating both the folder and a `.nomedia` file
      * to guarantee media scanners never index intruder selfies into the public system gallery.
+     *
+     * Safely falls back to Device Protected Storage if called Before First Unlock (BFU), and
+     * migrates any BFU photos back into Credential Encrypted `filesDir` once unlocked.
      */
     fun getVaultDirectory(context: Context): File {
-        val dir = File(context.applicationContext.filesDir, VAULT_DIR_NAME)
+        val appContext = context.applicationContext
+        val isUnlocked = androidx.core.os.UserManagerCompat.isUserUnlocked(appContext)
+        val baseDir = if (isUnlocked) {
+            appContext.filesDir
+        } else {
+            appContext.createDeviceProtectedStorageContext().filesDir
+        }
+        val dir = File(baseDir, VAULT_DIR_NAME)
         if (!dir.exists()) {
             dir.mkdirs()
         }
         val nomedia = File(dir, NOMEDIA_FILE_NAME)
         if (!nomedia.exists()) {
             runCatching { nomedia.createNewFile() }
+        }
+
+        if (isUnlocked) {
+            val deDir = File(appContext.createDeviceProtectedStorageContext().filesDir, VAULT_DIR_NAME)
+            if (deDir.exists() && deDir.absolutePath != dir.absolutePath) {
+                deDir.listFiles { f -> f.isFile && f.name.endsWith(FILE_EXT, ignoreCase = true) }
+                    ?.forEach { dePhoto ->
+                        val target = File(dir, dePhoto.name)
+                        if (!target.exists() && dePhoto.renameTo(target).not()) {
+                            runCatching {
+                                dePhoto.copyTo(target, overwrite = false)
+                                dePhoto.delete()
+                            }
+                        }
+                    }
+            }
         }
         return dir
     }
